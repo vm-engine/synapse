@@ -680,6 +680,17 @@ describe('Semantic CSS classes', function () {
             ->and(array_unique($ids[1]))->toHaveCount(4);
     });
 
+    it('gives an unnamed drawer the same id on every render', function () {
+        // Livewire's morph keys elements by id, so an id that changes per render makes
+        // every update replace the panel and re-initialise the inputs inside it.
+        $render = fn (): string => Blade::render('<x-synapse-drawer title="Filters">Body</x-synapse-drawer>');
+
+        preg_match('/\bid="(drawer-[^"]+)"/', $render(), $first);
+        preg_match('/\bid="(drawer-[^"]+)"/', $render(), $second);
+
+        expect($first[1])->toBe($second[1]);
+    });
+
     it('opens and closes a named drawer by window event and derives its ids from the name', function () {
         $html = Blade::render('<x-synapse-drawer name="filters" title="Filters">Body</x-synapse-drawer>');
 

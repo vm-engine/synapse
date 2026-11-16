@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.11.1] - 2026-11-16
+
+### Fixed
+- An unnamed `<x-synapse-drawer>` now gets the same id on every render (`drawer-` + crc32 of its `title`) instead of a random suffix (3.10.3). Livewire's morph keys elements by `id`, so the per-render id made every component update replace the whole drawer panel and re-initialise everything inside it. A live `<x-synapse-adv-select>` in the drawer re-synced its value on each re-init, which triggered the next update — an endless `/livewire/update` loop on any list page with a filter drawer. Named drawers are unchanged (`drawer-{name}`). Two unnamed drawers with the same title on one page share an id; give them a `name`.
+
 ## [3.11.0] - 2026-11-15
 
 Same code as 3.10.3, re-released as a minor version. 3.10.3 added features (adv-select `depth` tree options, the named drawer with its `footer` slot, the CSS image placeholder), so semantic versioning calls for a minor bump. Require `^3.11` when you depend on them. The changes are listed under 3.10.3 below.
