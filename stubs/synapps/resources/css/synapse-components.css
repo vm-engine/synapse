@@ -1041,6 +1041,18 @@ span.flatpickr-weekday,
     @apply shadow-theme-sm rounded-sm p-1;
 }
 
+/* Pagination links: Laravel's and Livewire's stock Tailwind views. From sm up they put
+   "Showing x to y of z" and every page link on one row, and Laravel lists every page up
+   to 13 before abbreviating, so a list with ~8+ pages overflowed narrow containers
+   (tablets, side columns); below sm the Previous / Next row overflowed small phones too.
+   Let both rows and the page links wrap instead. */
+nav[aria-label="Pagination Navigation"] > div {
+    @apply flex-wrap gap-3;
+}
+nav[aria-label="Pagination Navigation"] > div:last-child > div:last-child > span {
+    @apply flex-wrap gap-y-2;
+}
+
 /* Badge */
 .syn-badge {
     @apply inline-flex items-center gap-1 rounded-full font-medium;
