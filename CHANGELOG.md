@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.1] - 2026-11-17
+
 ### Fixed
 - Pagination links no longer overflow narrow containers. Laravel's and Livewire's stock Tailwind pagination puts "Showing x to y of z" and every page link on one row (Laravel lists up to 13 pages before abbreviating), which overflowed tablets and side columns from about 8 pages, and the Previous / Next row overflowed small phones. The stub `synapse-components.css` now lets both rows and the page links wrap. Existing projects get it with `php artisan synapps:patch --force`, which reinstalls `synapps/resources/css/synapse-components.css` and keeps the old file as `.bak`, then `npm run build`.
 - The `<x-synapse-lightbox>` close button sat partly under the image. Since 3.10.3 the image placeholder makes every `<img>` `position: relative`, and the lightbox image follows the button in the markup, so the image painted over the corner where the two overlap. `.syn-lightbox-close` now has `z-10`. Re-copy `synapse-components.css` (`php artisan synapps:patch --force`) and rebuild.
+
+### Changed
+- `composer.json` branch alias `dev-master` is `3.12.x-dev` (was a stale `3.8.x-dev`), so a path-repository or `dev-master` checkout satisfies `^3.12`.
 
 ## [3.12.0] - 2026-11-17
 
