@@ -156,6 +156,7 @@ class SynAppsPatchResources extends Command
             'synapps-*.css / synapps-*.js — theme import lines' => $this->patchThemeImportLines(),
             'vite.config.js — expand input array' => $this->expandViteInputs(),
             'synapps/resources/views — nav badge line' => $this->patchNavBadgeViews(),
+            'synapps/resources/views — nav external link' => $this->patchNavExternalViews(),
         ];
     }
 
@@ -194,6 +195,47 @@ class SynAppsPatchResources extends Command
             $offset = $match[0][1] + strlen($match[0][0]);
 
             file_put_contents($path, substr($view, 0, $offset).$insert.substr($view, $offset));
+            $patched = true;
+        }
+
+        return $patched;
+    }
+
+    /**
+     * Teach the host's menu-item / submenu-item views the "external" flag (idempotent): the link opens
+     * in a new tab without wire:navigate, and an arrow-out icon follows the badge. Runs after the
+     * badge step, whose line is the icon's anchor. A view missing either anchor is reported, not touched.
+     */
+    protected function patchNavExternalViews(): bool
+    {
+        $navigate = '/^([ \t]*)wire:navigate[ \t]*\n/m';
+        $badge = '/^([ \t]*)<x-synapse-nav-badge :item="\$item" \/>[ \t]*\n/m';
+        $patched = false;
+
+        foreach (['menu-item.blade.php', 'submenu-item.blade.php'] as $file) {
+            $path = synapps_path('resources/views/components/layouts/nav/'.$file);
+            if (! file_exists($path)) {
+                continue;
+            }
+
+            $view = (string) file_get_contents($path);
+            if (str_contains($view, "\$item['external']")) {
+                continue;
+            }
+
+            if (preg_match_all($navigate, $view) !== 1 || preg_match_all($badge, $view) !== 1) {
+                $this->components->warn("Not patched: {$file} is customised — see README → Menu items that leave the module.");
+
+                continue;
+            }
+
+            $view = (string) preg_replace_callback($navigate, fn (array $m): string => "{$m[1]}@if (!empty(\$item['external']))\n"
+                ."{$m[1]}    target=\"_blank\" rel=\"noopener\"\n{$m[1]}@else\n{$m[1]}    wire:navigate\n{$m[1]}@endif\n", $view);
+            $view = (string) preg_replace_callback($badge, fn (array $m): string => $m[0]."{$m[1]}@if (!empty(\$item['external']))\n"
+                ."{$m[1]}    <span class=\"ph ph-arrow-square-out\" aria-hidden=\"true\" :class=\"sidebarToggle ? 'lg:hidden' : ''\"></span>\n"
+                ."{$m[1]}    <span class=\"sr-only\">{{ __('(opens in a new tab)') }}</span>\n{$m[1]}@endif\n", $view);
+
+            file_put_contents($path, $view);
             $patched = true;
         }
 

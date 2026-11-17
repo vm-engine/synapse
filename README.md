@@ -363,6 +363,19 @@ synav()->refreshBadges();                              // every badge
 
 **Existing projects:** the badge is rendered by `<x-synapse-nav-badge :item="$item" />` in the host's `menu-item` and `submenu-item` nav views. Run `php artisan synapps:patch layouts` to add that line (safe to re-run; a customised view is reported and left alone).
 
+### Menu items that leave the module
+
+A backend menu item that lands on another module's page (a shortcut into accounting, a report elsewhere) can say so with `"external": true`:
+
+```json
+"report_daily": { "id": "report_daily", "name": "__mod::menu.be.report_daily", "route": "mod.report.daily", "acl": "accounting.trial_balance",
+                  "external": true }
+```
+
+The link opens in a new tab (`target="_blank" rel="noopener"`, no `wire:navigate`) and shows a `ph-arrow-square-out` icon after the name, with a screen-reader "(opens in a new tab)". Works on top-level items and submenu items.
+
+**Existing projects:** run `php artisan synapps:patch layouts` to add the two `@if (!empty($item['external']))` blocks to the host's `menu-item` and `submenu-item` views (safe to re-run; a customised view is reported and left alone — copy the blocks from the stubs by hand).
+
 ## Global Search
 
 Opt-in backend command palette (Ctrl/⌘+K) over pages and module content.

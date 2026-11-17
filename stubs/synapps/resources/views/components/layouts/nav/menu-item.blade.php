@@ -10,7 +10,11 @@
         @else
             href="{{ backend_route($item['route']) }}"
         @endisset
-        wire:navigate
+        @if (!empty($item['external']))
+            target="_blank" rel="noopener"
+        @else
+            wire:navigate
+        @endif
     >
         @if (!empty($item['icon']))
             <span
@@ -26,6 +30,10 @@
         </span>
 
         <x-synapse-nav-badge :item="$item" />
+        @if (!empty($item['external']))
+            <span class="ph ph-arrow-square-out" aria-hidden="true" :class="sidebarToggle ? 'lg:hidden' : ''"></span>
+            <span class="sr-only">{{ __('(opens in a new tab)') }}</span>
+        @endif
 
         @isset($item['sub'])
             <x-synapps::layouts.nav.arrow :itemKey="$itemKey" />

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `"external": true` on a backend menu item marks a link that leaves the module: it opens in a new tab (`target="_blank" rel="noopener"`, no `wire:navigate`) and shows a `ph-arrow-square-out` icon after the name, plus a screen-reader "(opens in a new tab)" (Indonesian in `lang/id.json`). Both nav stubs (`menu-item`, `submenu-item`) render it. See README → Menu items that leave the module.
+- `synapps:patch layouts` adds the two external blocks to an existing host's nav views, anchored on the `wire:navigate` and nav-badge lines. Idempotent; a customised view is reported and left alone.
+
 ## [3.11.1] - 2026-11-16
 
 ### Fixed
