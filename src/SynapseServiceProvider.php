@@ -8,6 +8,7 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use VmEngine\Synapse\Console\Commands\Generators\MakeCastCommand;
@@ -335,6 +336,8 @@ class SynapseServiceProvider extends ServiceProvider
                 $seedList = config('synapse.seed_path.general');
                 foreach ($seedList as $seederFile) {
                     if (! file_exists($seederFile)) {
+                        Log::warning('Synapse: skipping missing module seeder file.', ['path' => $seederFile]);
+
                         continue;
                     }
                     $seederClassList = include $seederFile;

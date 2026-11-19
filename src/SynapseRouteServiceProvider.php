@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace VmEngine\Synapse;
 
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use VmEngine\Synapse\Services\SynapseUtils;
@@ -43,15 +44,26 @@ class SynapseRouteServiceProvider extends RouteServiceProvider
         }
 
         foreach ($modulePaths as $id => $path) {
+            // Compiled config can outlive a removed module; skip it instead of fatal-erroring.
+            if (! is_dir($path)) {
+                Log::warning("Synapse: skipping routes of module \"{$id}\", directory no longer exists.", ['path' => $path]);
+
+                continue;
+            }
+
             $modulePrefix = config(
                 'synapps.modules.'.$id.'.url_prefix',
                 ($id == 'home' ? '' : Str::slug($id, '-'))
             );
             $routesPath = rtrim($path, DS).DS.'routes'.DS;
-            Route::middleware('web')
-                ->name($id.'.')
-                ->prefix($urlPrefix.'/'.$modulePrefix)
-                ->group($routesPath.'web.php');
+            if (is_file($routesPath.'web.php')) {
+                Route::middleware('web')
+                    ->name($id.'.')
+                    ->prefix($urlPrefix.'/'.$modulePrefix)
+                    ->group($routesPath.'web.php');
+            } else {
+                Log::warning("Synapse: module \"{$id}\" has no routes/web.php, skipping its web routes.", ['path' => $routesPath]);
+            }
 
             // this route will not have url prefixed, used to override global path
             if (file_exists($routesPath.'web.override.php')) {
