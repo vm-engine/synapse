@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.2] - 2026-11-19
+
+### Fixed
+- A module whose files were removed no longer takes the whole site down. The route provider required `routes/web.php` of every module in the compiled config (`synapps/config/compiled/synapse.json`, gitignored), so a package removed from `vendor/` while the compiled config was stale ended in `Failed to open stream: No such file or directory`. A module whose directory is gone is now skipped, and a module without `routes/web.php` only loses its web routes; both log a warning. The module seeder loop also logs the seeder files it skips. Refresh the compiled config with `php artisan synapps:config` after adding or removing a package.
+
 ## [3.12.1] - 2026-11-17
 
 ### Fixed
