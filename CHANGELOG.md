@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **BREAKING:** the `synapps` fallback layouts — `synapps::components.layouts.{app,layout,app-bootstrap,sidebar-bootstrap}`, `synapps::layouts.app`, the `nav/` and `partials/` views (the old `breadcrumbs` and `loader` shims included) and the Bootstrap layouts — are gone from the stubs, so new projects no longer get them. `ThemeService::resolveThemeLayout()` now throws a `RuntimeException` ("Run `php artisan synapps:copy-themes`") when neither the active nor the fallback theme has the layout, instead of returning a `synapps::` view; boot tolerates a project that has no theme yet. `synapps:copy-resources --layouts` is removed. See UPGRADE.md → "Removal of the synapps fallback layouts". A major version bump is recommended for the release that ships this.
+
+### Changed
+- `<x-synapse-breadcrumbs>` now ships the designer's SmartCoop-derived design from the default theme (Phosphor chevrons and home icon, theme text colours, `mb-4 gap-4` spacing) instead of the grey TailAdmin markup; `aria-current`, `aria-label` and the `$crumbs` / `homeUrl()` contract are unchanged. A project that wants another look overrides the view at `resources/views/vendor/synapse/components/breadcrumbs.blade.php`. The default theme no longer ships `layouts/partials/breadcrumbs.blade.php`.
+- The stub `home` / `todos` pages resolve their layout with `theme_service()->resolveThemeLayout()`; synmod-cms, synmod-crm, synmod-example and synapps-auth no longer fall back to a `synapps::` layout.
+- The default theme (`stubs/themes/default`) is now the restyled navy / orange-gradient theme (Rubik + Oswald, white sidebar, soft shadows, dark mode) with a layout-partials set (`layouts/partials/`: sidebar, header, breadcrumbs, overlay, loader), a `frontend` layout with synmod-cms styling (`css/cms.css`, `cms-head` / `cms-nav` / `cms-footer` partials, included only when synmod-cms is installed) and a guest layout with logo. It replaces the TailAdmin default. Existing projects keep their current `synapps/resources/themes/default`; to adopt it run `php artisan synapps:copy-themes default --force` (this wipes the theme directory — keep a copy of local edits), then `php artisan synapps:patch --force` (reinstalls `synapse-components.js`, which now carries the sidebar's `synapseNavSubmenu`) and `npm run build`.
+- New anonymous nav components `<x-synapse::nav.menu-item|submenu|submenu-item|arrow>` render the backend sidebar (the default theme and the stub `synapps` sidebar partial use them instead of the host-level `synapps::layouts.nav.*` views; an existing host that wants the same swaps `<x-synapps::layouts.nav.menu-item` for `<x-synapse::nav.menu-item` in its `synapps/resources/views/components/layouts/partials/sidebar.blade.php`); the submenu slider is the new `synapseNavSubmenu` Alpine component in `synapse-components.js`. Existing hosts get the JS with `php artisan synapps:patch --force` + `npm run build`.
+- The stub `home` module's dashboard is a Livewire page (`Route::livewire('/dashboard', 'home::dashboard')`, MFC under `resources/views/components/dashboard/`) that gets the active theme's app layout, instead of a Blade view wrapped in `<x-synapps::layouts.app>`; `HomeController::dashboard()` and `views/dashboard.blade.php` are gone. The route name `home.dashboard` is unchanged. Existing projects can adopt it by copying those files from `stubs/synapps/modules/home/`.
+- The stub `layout.blade.php` and the `application` theme's frontend layout render the impersonation banner as `<x-dynamic-component component="synauth::impersonation-banner" />` (guarded by `View::exists`) instead of `@includeIf` of its view, and the stub `synapps` sidebar partial renders the menu through `<x-synapse::nav.menu-item>`.
+
+### Added
+- `php artisan synapps:copy-themes default` also publishes the restyled Livewire pagination views (`tailwind`, `simple-tailwind`, `bootstrap`, `simple-bootstrap`) to `resources/views/vendor/livewire/`. Files that already exist are kept unless `--force` is given.
+
 ## [3.12.2] - 2026-11-19
 
 ### Fixed

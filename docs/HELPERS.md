@@ -239,9 +239,9 @@ $theme = theme_service()->getActiveTheme();
 $layoutType = theme_service()->getCurrentLayoutType();
 // Returns: 'app', 'frontend', or 'guest'
 
-// Resolve theme layout with fallback
+// Resolve theme layout (throws a RuntimeException when no theme ships it)
 $view = theme_service()->resolveThemeLayout('app');
-// Returns: 'theme::app' or 'theme-fallback::app' or 'synapps::components.layouts.app'
+// Returns: 'theme::app' or 'theme-fallback::app'
 
 // Render CDN styles
 $styles = theme_service()->renderStyles('app');

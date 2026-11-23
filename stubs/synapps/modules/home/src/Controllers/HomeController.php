@@ -11,11 +11,4 @@ class HomeController extends Controller
 
         return view('home::welcome');
     }
-
-    public function dashboard()
-    {
-        synav()->setActiveMenu('home');
-
-        return view('home::dashboard');
-    }
 }

@@ -15,13 +15,15 @@ it('keeps tooltip text in the accessibility tree and shows it on keyboard focus'
         ->toContain('group-focus-visible:opacity-100');
 });
 
-it('gives icon buttons a 44px square hit target after the tooltip rules', function () {
+it('sizes icon buttons as a fixed square after the tooltip rules', function () {
     $css = file_get_contents(__DIR__.'/../../../stubs/themes/default/css/theme-base.css');
 
+    // The default theme deliberately uses a compact 32px (40px from sm) icon button.
     expect($css)->toContain('.btn-icon,')
-        ->toContain('size-11')
+        ->toContain('size-8')
+        ->toContain('sm:size-10')
         // must come after .has-tooltip, whose inline-block would otherwise win
-        ->and(strpos($css, '.has-tooltip {'))->toBeLessThan(strpos($css, 'size-11'));
+        ->and(strpos($css, '.has-tooltip {'))->toBeLessThan(strpos($css, 'size-8 shrink-0'));
 });
 
 it('keeps row actions on one line', function () {

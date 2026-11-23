@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
 
-/** synapps:patch layouts adds the nav-badge line to a host's copies of the nav item views. */
+/** synapps:patch layouts adds the nav-badge line to a host's copies of the legacy nav item views (fixtures in tests/fixtures/legacy-nav, the removed stub views). */
 beforeEach(function () {
     // A private base path: SynAppsPatchResourcesSplitTest creates and deletes the same
     // directories, and test files run side by side under --parallel.
@@ -20,7 +20,7 @@ beforeEach(function () {
     }
     $this->navDir = base_path('synapps/resources/views/components/layouts/nav');
     File::makeDirectory($this->navDir, 0755, true, true);
-    $this->stubDir = __DIR__.'/../../../stubs/synapps/resources/views/components/layouts/nav';
+    $this->stubDir = __DIR__.'/../../fixtures/legacy-nav';
     $this->line = '<x-synapse-nav-badge :item="$item" />';
     // What an existing host has: the stub without the badge line.
     $this->legacy = fn (string $file): string => preg_replace('/\n\s*'.preg_quote($this->line, '/').'\n/', "\n", (string) file_get_contents($this->stubDir.'/'.$file));
@@ -82,4 +82,12 @@ it('does nothing when the host has no nav views', function () {
     $this->artisan('synapps:patch', ['object' => ['layouts']])->assertSuccessful();
 
     expect(File::exists($this->navDir.'/menu-item.blade.php'))->toBeFalse();
+});
+
+it('does nothing on a project that no longer has the legacy nav views', function () {
+    File::deleteDirectory($this->navDir);
+
+    $this->artisan('synapps:patch', ['object' => ['layouts']])->assertSuccessful();
+
+    expect($this->navDir)->not->toBeDirectory();
 });

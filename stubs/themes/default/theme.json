@@ -1,9 +1,9 @@
 {
   "id": "default",
-  "name": "TailAdmin",
-  "version": "2.0.0",
+  "name": "Synapse",
+  "version": "3.0.0",
   "author": "VM Engine",
-  "description": "TailAdmin-based default theme: admin (app), auth (guest) and public website (frontend) layouts with dark mode",
+  "description": "Synapse default theme: navy primary with orange gradient accents, Rubik + Oswald typography, admin (app), auth (guest) and public website (frontend) layouts with dark mode",
   "framework": "tailwind",
   "tailwind_version": "4.x",
   "alpine_version": "3.x",
@@ -15,7 +15,8 @@
   "features": [
     "Responsive sidebar with collapse",
     "Dark mode support",
-    "Clean white/near-black TailAdmin-style sidebar",
+    "White sidebar with solid-navy active menu rows",
+    "Orange gradient accents on active icons and gradient cards",
     "Comprehensive component library",
     "Alpine.js interactive components",
     "Smooth animations and transitions",
@@ -23,8 +24,9 @@
     "Mobile-optimized layouts"
   ],
   "color_scheme": {
-    "primary": "TailAdmin brand blue (#465fff, from synapse-components.css design tokens)",
-    "dark_mode": "Supported via .dark class toggle (Alpine darkMode, persisted), matching synapse-components.css's @custom-variant dark (&:is(.dark *))"
+    "primary": "Navy (#30498e), declared as --color-brand-* in css/theme-base.css",
+    "accent": "Orange gradient (linear-gradient(135deg,#ffbc99,#fd8953,#ff5246)), exposed as --color-gradient",
+    "dark_mode": "Supported via .dark class toggle (Alpine darkMode, persisted); surfaces come from the remapped --color-gray-700/800/900 tokens (#353848 / #292b3c / #222433)"
   },
   "css": {
     "all": [],
@@ -42,20 +44,20 @@
     "all": [
       "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">",
       "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>",
-      "<link href=\"https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap\" rel=\"stylesheet\">"
+      "<link href=\"https://fonts.googleapis.com/css2?family=Rubik:wght@300..700&family=Oswald:wght@300..600&display=swap\" rel=\"stylesheet\">"
     ],
     "app": [],
     "guest": [],
     "frontend": []
   },
   "components": {
-    "sidebar": "Collapsible sidebar, white (light) / near-black (dark) background, TailAdmin style",
-    "header": "Fixed header with search and user menu",
-    "cards": "Modern card components with shadows",
-    "buttons": "Primary, secondary, success, danger variants",
-    "forms": "Styled form inputs with validation states",
-    "tables": "Responsive table with hover states",
-    "badges": "Status badges with color variants",
+    "sidebar": "Collapsible white (light) / #222433 (dark) sidebar on the #f5f8fd page, solid-navy active rows with gradient-clipped icons and grouped submenu blocks",
+    "header": "Sticky header with search and user menu, soft blue-grey shadow instead of a hard border",
+    "cards": "Borderless 10px cards with soft blue-grey shadows, plus a .bg-gradient variant",
+    "buttons": "Uppercase 10px buttons; navy primary, plus secondary, success, danger, warning and info variants",
+    "forms": "Inputs on the #f5f8fd tint with 8px radius and validation states",
+    "tables": "Datatable with navy-tinted uppercase heads and hover states",
+    "badges": "4px status badges with tinted color variants",
     "modals": "Alpine.js powered modals",
     "notifications": "Toast notification system",
     "tooltips": "Hover tooltips",

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace VmEngine\Synapse\Services;
 
 use Illuminate\Foundation\Vite;
+use RuntimeException;
 
 class ThemeService
 {
@@ -212,7 +213,8 @@ class ThemeService
     }
 
     /**
-     * Resolve theme layout with fallback chain
+     * Resolve a theme layout: the active theme's, else the fallback theme's (`theme-fallback::`),
+     * else throw — there is no built-in layout beyond the themes.
      */
     public function resolveThemeLayout(string $layoutType): string
     {
@@ -232,14 +234,10 @@ class ThemeService
             return 'theme-fallback::'.$layoutType;
         }
 
-        // Ultimate fallback to synapps default layouts
-        $defaultLayouts = [
-            'app' => 'synapps::components.layouts.app',
-            'frontend' => 'synapps::components.layouts.layout',
-            'guest' => 'synapps::components.layouts.guest',
-        ];
-
-        return $defaultLayouts[$layoutType] ?? 'synapps::components.layouts.app';
+        throw new RuntimeException(
+            "Theme layout [{$layoutType}] not found in the active theme [{$activeTheme}] or the fallback theme [{$fallbackTheme}]. "
+            .'Run `php artisan synapps:copy-themes` to install the default theme.'
+        );
     }
 
     /**

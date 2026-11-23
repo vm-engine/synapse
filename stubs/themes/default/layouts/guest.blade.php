@@ -34,11 +34,29 @@
 </head>
 
 <body
+    class="bg-gray-50"
     x-data="{ 'loaded': true, 'darkMode': $persist(false).as('darkMode') }"
-    :class="{ 'dark bg-gray-900': darkMode === true }"
+    :class="{ 'dark bg-neutral-900': darkMode === true }"
 >
-    <div class="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-        <div class="w-full max-w-md">
+    <div class="guest-wrapper min-h-screen flex items-center justify-center p-4 bg-gray-50 dark:bg-neutral-900">
+        <div class="guest-card w-full max-w-lg">
+            {{-- Logo --}}
+            <div class="mb-12 pb-6 border-b border-slate-300 dark:border-neutral-700 flex justify-center">
+                <a href="{{ url('/') }}" class="inline-block">
+                    <img
+                        class="h-10 w-auto dark:hidden"
+                        src="{{ asset('assets/images/logo/logo.svg') }}"
+                        alt="{{ config('synapps.apps.title', config('app.name')) }}"
+                    />
+                    <img
+                        class="hidden h-10 w-auto dark:block"
+                        src="{{ asset('assets/images/logo/logo-dark.svg') }}"
+                        alt="{{ config('synapps.apps.title', config('app.name')) }}"
+                        x-cloak
+                    />
+                </a>
+            </div>
+
             {{ $slot }}
         </div>
     </div>

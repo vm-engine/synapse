@@ -19,13 +19,13 @@ describe('Breadcrumbs Component', function () {
 
         expect($html)->toContain('href="/clients"')->toContain('href="/clients/1"')
             ->toContain('Acme')->toContain('wire:navigate')
-            ->and(substr_count($html, 'M6.0765 12.667'))->toBe(2); // home→Clients, Clients→Acme; none after the last
+            ->and(substr_count($html, 'ph-caret-right'))->toBe(2); // home→Clients, Clients→Acme; none after the last
     });
 
     it('renders only the home link without a trail', function () {
         $html = Blade::render('<x-synapse-breadcrumbs />');
 
-        expect($html)->toContain('<nav')->toContain('aria-label=')->not->toContain('M6.0765 12.667');
+        expect($html)->toContain('<nav')->toContain('aria-label=')->not->toContain('ph-caret-right');
     });
 
     it('marks the last crumb as the current page', function () {

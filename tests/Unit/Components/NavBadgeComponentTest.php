@@ -48,10 +48,10 @@ it('renders nothing at all without a count', function (array $item) {
     'no badge key' => [['id' => 'x', 'name' => 'X']],
 ]);
 
-it('is called from both nav stubs, right after the item name', function (string $stub) {
-    $view = (string) file_get_contents(__DIR__.'/../../../stubs/synapps/resources/views/components/layouts/nav/'.$stub);
+it('is called from both nav components, right after the item name', function (string $stub) {
+    $view = (string) file_get_contents(__DIR__.'/../../../resources/views/components/nav/'.$stub);
 
     expect(substr_count($view, '<x-synapse-nav-badge :item="$item" />'))->toBe(1)
         ->and(strpos($view, '<x-synapse-nav-badge'))->toBeGreaterThan(strrpos($view, "synav()->translate(\$item['name'])"))
-        ->and(strpos($view, '<x-synapse-nav-badge'))->toBeLessThan(strpos($view, '<x-synapps::layouts.nav.arrow'));
+        ->and(strpos($view, '<x-synapse-nav-badge'))->toBeLessThan(strpos($view, '<x-synapse::nav.arrow'));
 })->with(['menu-item.blade.php', 'submenu-item.blade.php']);

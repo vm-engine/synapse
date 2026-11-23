@@ -1089,3 +1089,158 @@ Alpine.data('synapseLoader', () => ({
         });
     },
 }));
+
+// Sidebar nav submenu slider (<x-synapse::nav.menu-item>): accordion + sliding sub-levels.
+// Reads `sidebarToggle` / `selected` from the sidebar scope it is nested in.
+Alpine.data('synapseNavSubmenu', (config) => ({
+    parentKey: config.parentKey || '',
+    isOpen: Boolean(config.isOpen),
+    currentIndex: config.currentIndex || 0,
+    activeSubId: config.activeSubId || null,
+    activeSubTitle: config.activeSubTitle || '',
+    wrapperHeight: '0rem',
+    isSliding: false,
+    isTransitioning: false,
+
+    init() {
+        if (this.isOpen && !(window.innerWidth >= 1024 && this.sidebarToggle)) {
+            this.updateHeight();
+        }
+
+        setTimeout(() => {
+            this.isTransitioning = true;
+        }, 150);
+
+        if (this.selected !== undefined) {
+            this.$watch('selected', (newVal) => {
+                if (newVal && (newVal === this.parentKey || newVal.startsWith(this.parentKey + '.'))) {
+                    if (!this.isOpen) {
+                        this.openAccordion();
+                    }
+                } else {
+                    if (this.isOpen) {
+                        this.closeAccordion();
+                    }
+                }
+            });
+        }
+
+        if (this.sidebarToggle !== undefined) {
+            this.$watch('sidebarToggle', (isCollapsed) => {
+                if (window.innerWidth >= 1024 && !isCollapsed && this.isOpen) {
+                    this.updateHeight();
+                }
+            });
+        }
+    },
+
+    toggle() {
+        if (window.innerWidth >= 1024 && this.sidebarToggle) {
+            this.sidebarToggle = false;
+            this.isOpen = true;
+            this.selected = this.parentKey;
+            this.updateHeight();
+            return;
+        }
+
+        if (this.isOpen) {
+            this.selected = '';
+            this.closeAccordion();
+        } else {
+            this.selected = this.parentKey;
+            this.openAccordion();
+        }
+    },
+
+    openAccordion() {
+        this.isOpen = true;
+        this.updateHeight();
+    },
+
+    closeAccordion() {
+        this.isOpen = false;
+        this.wrapperHeight = '0px';
+        setTimeout(() => {
+            if (!this.isOpen) {
+                this.isSliding = false;
+                if (!config.activeSubId) {
+                    this.currentIndex = 0;
+                    this.activeSubId = null;
+                    this.activeSubTitle = '';
+                }
+            }
+        }, 300);
+    },
+
+    openSub(subId, subTitle) {
+        this.activeSubId = subId;
+        this.activeSubTitle = subTitle || '';
+        this.isSliding = true;
+        this.$nextTick(() => {
+            this.currentIndex = 1;
+            this.updateHeight();
+            setTimeout(() => {
+                this.isSliding = false;
+            }, 320);
+        });
+    },
+
+    goBack() {
+        if (this.currentIndex > 0) {
+            this.isSliding = true;
+            this.currentIndex = 0;
+            this.updateHeight();
+            setTimeout(() => {
+                this.activeSubId = null;
+                this.activeSubTitle = '';
+                this.isSliding = false;
+            }, 320);
+        }
+    },
+
+    updateHeight() {
+        this.$nextTick(() => {
+            const measure = () => {
+                if (!this.isOpen || (window.innerWidth >= 1024 && this.sidebarToggle)) {
+                    return;
+                }
+                let el = null;
+                if (this.currentIndex === 0 && this.$refs.level_0) {
+                    el = this.$refs.level_0;
+                } else if (this.activeSubId && this.$refs['level_' + this.activeSubId]) {
+                    el = this.$refs['level_' + this.activeSubId];
+                }
+                if (!el && this.$el) {
+                    el = this.$el.querySelector('.sc-submenu-slider > .sc-menu-level');
+                }
+                if (el) {
+                    const h = el.scrollHeight;
+                    if (h > 0) {
+                        const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+                        this.wrapperHeight = (h / rootFontSize).toFixed(4) + 'rem';
+                    }
+                }
+            };
+
+            measure();
+            setTimeout(measure, 50);
+            setTimeout(measure, 150);
+            setTimeout(measure, 300);
+        });
+    },
+
+    wrapperStyle() {
+        if (window.innerWidth >= 1024 && this.sidebarToggle) {
+            return 'position: absolute; visibility: hidden; opacity: 0; pointer-events: none; width: 100%;';
+        }
+        const h = this.isOpen ? this.wrapperHeight : '0rem';
+        const tr = this.isTransitioning ? 'height 300ms ease-in-out' : 'none';
+        return 'height: ' + h + '; overflow: hidden; width: 100%; transition: ' + tr + ';';
+    },
+
+    sliderStyle() {
+        const tx = -(this.currentIndex * 100);
+        const tr = this.isSliding ? 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)' : 'none';
+        return 'transform: translateX(' + tx + '%); display: flex; align-items: flex-start; width: 100%; transition: ' + tr + ';';
+    }
+}));

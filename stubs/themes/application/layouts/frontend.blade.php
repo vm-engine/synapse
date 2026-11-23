@@ -109,7 +109,10 @@
 
         {{-- Main Content --}}
         <main class="fe-main">
-            @includeIf('synauth::components.impersonation-banner')
+            @if (\Illuminate\Support\Facades\View::exists('synauth::components.impersonation-banner'))
+                {{-- Resolved at runtime: a literal <x-synauth::…> tag is compiled even when synapps-auth is absent. --}}
+                <x-dynamic-component component="synauth::impersonation-banner" />
+            @endif
             {{ $slot }}
         </main>
 

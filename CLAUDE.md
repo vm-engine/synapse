@@ -36,7 +36,7 @@ Package guidance for **vm-engine/synapse** - Laravel modular architecture system
 | `synapps:patch` | Patch JS/CSS/Vite/routes/seeder/tests | After install, if assets missing | Yes | ✅ Yes |
 | `synapps:link-errors` | Link error views | After custom error pages | Yes | ✅ Yes |
 | `synapps:copy-stubs` | Copy stub modules into synapps/modules | When you need example module code | Yes | No |
-| `synapps:copy-resources` | Re-copy stub layouts/CSS/JS/assets | Refreshing stub resources after an upgrade | Yes | No |
+| `synapps:copy-resources` | Re-copy stub CSS/JS/assets | Refreshing stub resources after an upgrade | Yes | No |
 | `synapps:copy-themes` | Copy stub themes | Refreshing bundled themes | Yes | No |
 | `synapps:make` | Create a module component (`object module name`, e.g. `livewire`, `--mfc/--sfc/--class`) | Building out a module | Yes | No |
 | `synapps:make-theme` | Create new theme from template | Custom themes | Yes | No |
@@ -490,9 +490,9 @@ $theme = $themeService->getActiveTheme();
 $layoutType = $themeService->getCurrentLayoutType();
 // → 'app', 'frontend', or 'guest'
 
-// Resolve theme layout with fallback chain
+// Resolve theme layout (throws a RuntimeException when no theme ships it)
 $view = $themeService->resolveThemeLayout('app');
-// → 'theme::app' or 'theme-fallback::app' or 'synapps::components.layouts.app'
+// → 'theme::app' or 'theme-fallback::app'
 
 // Get theme path
 $path = $themeService->getThemePath('css/theme.css');
@@ -540,7 +540,7 @@ themes/{name}/
 **Fallback Chain:**
 1. Active theme layouts (`synapps/resources/themes/{active}/`)
 2. Fallback theme layouts (`synapps/resources/themes/{fallback}/`)
-3. Synapse default layouts (`synapps::components.layouts.*`)
+3. Neither exists → `RuntimeException` (run `synapps:copy-themes`)
 
 **Blade Directives:**
 - `@themeStyles('app')` - Render CDN links + Vite assets (`base.css` + `app.css`)

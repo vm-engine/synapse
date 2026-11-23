@@ -7,6 +7,7 @@ namespace VmEngine\Synapse;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use RuntimeException;
 use VmEngine\Synapse\Components\AdvSelect;
 use VmEngine\Synapse\Components\Alert;
 use VmEngine\Synapse\Components\Badge;
@@ -124,9 +125,11 @@ class SynapseViewServiceProvider extends ServiceProvider
     protected function setDynamicLayout(): void
     {
         // Always use 'app' layout as default
-        $layoutView = theme_service()->resolveThemeLayout('app');
-
-        config(['livewire.component_layout' => $layoutView]);
+        try {
+            config(['livewire.component_layout' => theme_service()->resolveThemeLayout('app')]);
+        } catch (RuntimeException) {
+            // No theme installed yet (fresh project before synapps:copy-themes): leave Livewire's own default.
+        }
     }
 
     private function registerSynapseComponents(): void

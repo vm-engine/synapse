@@ -376,6 +376,14 @@ The link opens in a new tab (`target="_blank" rel="noopener"`, no `wire:navigate
 
 **Existing projects:** run `php artisan synapps:patch layouts` to add the two `@if (!empty($item['external']))` blocks to the host's `menu-item` and `submenu-item` views (safe to re-run; a customised view is reported and left alone — copy the blocks from the stubs by hand).
 
+### Sidebar nav components
+
+`<x-synapse::nav.menu-item :item="$menu" :itemKey="$key" />` renders one backend menu entry: icon, title, `<x-synapse-nav-badge>`, `external` links (see above) and collapsible children (`submenu`, `submenu-item` and `arrow` are its internal parts). Loop it over `synav()->backend()`. Children slide in through the `synapseNavSubmenu` Alpine component in `synapse-components.js`, which reads `sidebarToggle` and `selected` from the sidebar scope it sits in. An item is hidden when `can_access()` (provided by an auth package) says no.
+
+Themes use it for their sidebar (the default theme does); the old host-level `components/layouts/nav` views are gone from the stubs.
+
+**Existing projects:** `php artisan synapps:patch --force` reinstalls `synapse-components.js` (the old file is kept as `.bak`), then `npm run build`.
+
 ## Global Search
 
 Opt-in backend command palette (Ctrl/⌘+K) over pages and module content.
@@ -388,7 +396,7 @@ php artisan synapps:searchable-setup
 
 Creates the `searchables` table and imports every routed backend nav item plus each module's `searchables` block, once per enabled language. Re-run after installing/updating a module or adding a language. Content rows are never touched. Until setup runs, the whole API is a silent no-op and the palette renders nothing.
 
-Existing apps: add `<livewire:synsearch::palette />` to `synapps/resources/views/components/layouts/partials/header.blade.php` (next to the notification bell) and copy the `.synsearch-*` rules from the stub `synapse-components.css`.
+Existing apps: add `<livewire:synsearch::palette />` to the theme's `layouts/partials/header.blade.php` (next to the notification bell) and copy the `.synsearch-*` rules from the stub `synapse-components.css`.
 
 ### Extra pages via `module.json`
 

@@ -161,8 +161,9 @@ class SynAppsPatchResources extends Command
     }
 
     /**
-     * Add <x-synapse-nav-badge> to the host's menu-item / submenu-item views, right after the
-     * item name (idempotent). A view customised beyond recognition is reported, not touched.
+     * For hosts that still carry the legacy `components/layouts/nav` views (new projects do not):
+     * add <x-synapse-nav-badge> to their menu-item / submenu-item views, right after the item name
+     * (idempotent). A view customised beyond recognition is reported, not touched; absent views are skipped.
      */
     protected function patchNavBadgeViews(): bool
     {
@@ -202,7 +203,8 @@ class SynAppsPatchResources extends Command
     }
 
     /**
-     * Teach the host's menu-item / submenu-item views the "external" flag (idempotent): the link opens
+     * For hosts that still carry the legacy `components/layouts/nav` views (new projects do not):
+     * teach their menu-item / submenu-item views the "external" flag (idempotent): the link opens
      * in a new tab without wire:navigate, and an arrow-out icon follows the badge. Runs after the
      * badge step, whose line is the icon's anchor. A view missing either anchor is reported, not touched.
      */

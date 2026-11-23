@@ -921,7 +921,7 @@ Page title (from the layout's Alpine `pageName`) and the trail built with `VmEng
 <x-synapse-breadcrumbs :breadcrumbs="$this->breadcrumbs" />
 ```
 
-The home link goes to `backend_route('home.dashboard')` (or `/` without synapps-auth). The last crumb is marked `aria-current="page"`. Replaces `@include('synapps::components.layouts.partials.breadcrumbs', …)` — that partial still exists as a deprecated shim over this component.
+The home link goes to `backend_route('home.dashboard')` (or `/` without synapps-auth). The last crumb is marked `aria-current="page"`. Replaces the old `synapps` breadcrumbs partial, which is removed. The markup is the default theme's design (Phosphor icons, theme text colours); to restyle it in a project, override the view at `resources/views/vendor/synapse/components/breadcrumbs.blade.php`.
 
 ### Loader
 

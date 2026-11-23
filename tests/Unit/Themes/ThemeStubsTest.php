@@ -68,44 +68,6 @@ test('layouts load their theme scripts inside <head>', function (string $theme, 
     }
 })->with('themes')->with(['app', 'guest', 'frontend']);
 
-test('synapps fallback layouts load their js entry inside <head>', function (string $file) {
-    $source = (string) file_get_contents(dirname(__DIR__, 3).'/stubs/synapps/resources/views/'.$file);
-    $head = substr($source, 0, (int) strpos($source, '</head>'));
-
-    expect($head)->toMatch('/@themeScripts\(|@vite\(\[[^\]]*resources\/js\/app\.js/')
-        ->and(substr($source, (int) strpos($source, '</head>')))->not->toMatch('/@themeScripts\(|@vite\(\[[^\]]*resources\/js\//');
-})->with([
-    'components/layouts/app.blade.php',
-    'components/layouts/layout.blade.php',
-    'components/layouts/app-bootstrap.blade.php',
-    'layouts/app.blade.php',
-]);
-
-// synapse-components.js (synapseAdvSelect, synapseDatepicker, toastr, …) is imported by the base
-// entry since the per-layout split; a layout that loads only app.js has none of those components.
-test('synapps fallback layouts load the base entry as well as app', function (string $file) {
-    $source = (string) file_get_contents(dirname(__DIR__, 3).'/stubs/synapps/resources/views/'.$file);
-
-    if (str_contains($source, '@themeScripts(')) {
-        expect($source)->toContain('@themeStyles(');
-
-        return;
-    }
-
-    expect($source)->toContain('resources/js/base.js');
-
-    // The Tailwind layout also needs the base stylesheet; the Bootstrap layouts keep their own CSS
-    // (base.css carries Tailwind's preflight, which would restyle a Bootstrap page).
-    if (! str_contains($file, 'bootstrap')) {
-        expect($source)->toContain('resources/css/base.css');
-    }
-})->with([
-    'components/layouts/app.blade.php',
-    'components/layouts/layout.blade.php',
-    'components/layouts/app-bootstrap.blade.php',
-    'layouts/app.blade.php',
-]);
-
 test('stub layouts rendering @themeHeaders do not also hardcode Google Fonts', function () {
     $offenders = collect(File::allFiles(dirname(__DIR__, 3).'/stubs'))
         ->filter(fn ($file) => str_ends_with($file->getFilename(), '.blade.php'))
@@ -135,7 +97,9 @@ test('theme carries no project-specific branding', function (string $theme) {
         // Covers split SVG text too, e.g. "Member<tspan>4VM</tspan>".
         expect($file->getContents())->not->toContain('Member4VM')
             ->and($file->getContents())->not->toContain('m4vm')
-            ->and($file->getContents())->not->toContain('4VM');
+            ->and($file->getContents())->not->toContain('4VM')
+            ->and(strtolower($file->getContents()))->not->toContain('smartcoop')
+            ->and(strtolower($file->getContents()))->not->toContain('tarik');
     }
 })->with('themes');
 
@@ -282,13 +246,14 @@ test('default theme keeps a grouped input fully bordered', function () {
         ->not->toContain('border-bottom-right-radius');
 });
 
-test('default theme gives a plain .btn a border and fill, leaving variants and overlays alone', function () {
-    $css = File::get(themeStubPath('default', 'css/theme-base.css'));
-    $selector = '.btn:where(:not(.primary, .secondary, .success, .danger, .warning, .info, .input-group-item))';
+test('default theme gives a plain .btn a border, leaving variants and overlays alone', function () {
+    // The rule is split over several lines; collapse whitespace so the selector can be matched whole.
+    $css = (string) preg_replace('/\s+/', ' ', File::get(themeStubPath('default', 'css/theme-base.css')));
+    $selector = '.btn:where( :not( .primary, .secondary, .accent, .success, .danger, .warning, .info, .input-group-item ) )';
     $rule = str($css)->after($selector.' {')->before('}')->toString();
 
     expect($css)->toContain($selector)
-        ->and($rule)->toContain('border border-gray-300 bg-gray-50');
+        ->and($rule)->toContain('border border-slate-300');
 });
 
 test('layouts resolve back office routes through backend_route(), never a hardcoded backend. name', function (string $theme) {
@@ -300,3 +265,79 @@ test('layouts resolve back office routes through backend_route(), never a hardco
 test('the frontend layout renders without synapps-auth installed', function (string $theme) {
     expect(fn () => renderThemeLayout($theme, 'frontend'))->not->toThrow(Throwable::class);
 })->with('themes');
+
+test('default theme ships every layout partial its layouts include', function () {
+    foreach (['app', 'frontend'] as $layout) {
+        $source = File::get(themeStubPath('default', "layouts/{$layout}.blade.php"));
+        preg_match_all('/theme::partials\.([a-z-]+)/', $source, $matches);
+
+        foreach (array_unique($matches[1]) as $partial) {
+            expect(themeStubPath('default', "layouts/partials/{$partial}.blade.php"))->toBeFile();
+        }
+    }
+});
+
+test('default theme only includes its CMS partials when synmod-cms is installed', function () {
+    $source = File::get(themeStubPath('default', 'layouts/frontend.blade.php'));
+
+    expect($source)->toContain('class_exists(\VmEngine\Cms\Support\CmsUrl::class)');
+
+    foreach (['cms-head', 'cms-nav', 'cms-footer'] as $partial) {
+        expect($source)->toContain("@includeWhen(\$hasCms, 'theme::partials.{$partial}')")
+            ->and(themeStubPath('default', "layouts/partials/{$partial}.blade.php"))->toBeFile();
+    }
+
+    expect(themeStubPath('default', 'css/cms.css'))->toBeFile()
+        ->and(File::get(themeStubPath('default', 'css/theme-frontend.css')))->toContain('@import "./cms.css";');
+});
+
+test('default theme uses synapse and module components only, never host-level synapps ones', function () {
+    foreach (themeStubFiles('default', '.blade.php') as $path) {
+        expect(File::get($path))
+            ->not->toContain('livewire:notification-bell')
+            ->not->toContain('fa-solid')
+            ->not->toContain('<x-synapps::')
+            ->not->toContain('smartcoopSubmenu');
+    }
+});
+
+test('default theme sidebar renders the menu through the synapse nav component', function () {
+    $sidebar = File::get(themeStubPath('default', 'layouts/partials/sidebar.blade.php'));
+
+    expect($sidebar)->toContain('<x-synapse::nav.menu-item');
+
+    foreach (['menu-item', 'submenu', 'submenu-item', 'arrow'] as $view) {
+        expect(dirname(__DIR__, 3)."/resources/views/components/nav/{$view}.blade.php")->toBeFile();
+    }
+});
+
+test('the submenu slider lives in synapse core, not in the default theme js', function () {
+    $core = File::get(dirname(__DIR__, 3).'/stubs/synapps/resources/js/synapse-components.js');
+
+    expect($core)->toContain("Alpine.data('synapseNavSubmenu'");
+
+    foreach (themeStubFiles('default', '.js') as $path) {
+        expect(File::get($path))->not->toMatch('/Alpine\.data\(\s*[\'"][^\'"]*[Ss]ubmenu/');
+    }
+});
+
+test('default theme includes views only from its own folder', function () {
+    foreach (themeStubFiles('default', '.blade.php') as $path) {
+        // Every @include* must target the theme:: namespace; outside views are used as components instead.
+        expect(File::get($path))->not->toMatch('/@include(If|When|Unless|First)?\([^\n]*[\'"](?!theme::)[a-z-]+::/');
+    }
+});
+
+test('default stub ships the restyled Livewire pagination views', function (string $view) {
+    expect(dirname(__DIR__, 3)."/stubs/views/vendor/livewire/{$view}.blade.php")->toBeFile();
+})->with(['tailwind', 'simple-tailwind', 'bootstrap', 'simple-bootstrap']);
+
+test('stubs render the impersonation banner as a component, not by including its view', function () {
+    foreach (File::allFiles(dirname(__DIR__, 3).'/stubs') as $file) {
+        if (! str_ends_with($file->getFilename(), '.blade.php')) {
+            continue;
+        }
+
+        expect($file->getContents())->not->toContain("@includeIf('synauth::components.impersonation-banner')");
+    }
+});

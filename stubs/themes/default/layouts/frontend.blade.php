@@ -18,11 +18,14 @@
 
     <title>{{ $title ?? config('synapps.apps.title', config('app.name')) }}</title>
 
+    @php($hasCms = class_exists(\VmEngine\Cms\Support\CmsUrl::class))
+
     {{-- Theme CDN Headers (fonts etc. — declared in theme.json) --}}
     @themeHeaders('frontend')
 
     {{-- Module head tags: hreflang, Open Graph, canonical… --}}
     @stack('head')
+    @includeWhen($hasCms, 'theme::partials.cms-head')
 
     {{-- Theme CDN Styles + Vite (base.css + frontend.css via ThemeService) --}}
     @themeStyles('frontend')
@@ -55,7 +58,7 @@
                 {{-- Logo --}}
                 <a
                     class="fe-logo"
-                    href="{{ url('/') }}"
+                    href="{{ $hasCms ? \VmEngine\Cms\Support\CmsUrl::to('/') : url('/') }}"
                 >
                     {{ config('synapps.apps.title', config('app.name')) }}
                 </a>
@@ -67,6 +70,7 @@
                     aria-label="{{ __('Main navigation') }}"
                 >
                     @stack('nav')
+                    @includeWhen($hasCms, 'theme::partials.cms-nav')
 
                     {{-- Auth Actions --}}
                     <div class="fe-header__actions">
@@ -110,8 +114,13 @@
 
         {{-- Main Content --}}
         <main class="fe-main">
-            @includeIf('synauth::components.impersonation-banner')
-            {{ $slot }}
+            @if (\Illuminate\Support\Facades\View::exists('synauth::components.impersonation-banner'))
+                {{-- Resolved at runtime: a literal <x-synauth::…> tag is compiled even when synapps-auth is absent. --}}
+                <x-dynamic-component component="synauth::impersonation-banner" />
+            @endif
+            <div class="fe-container">
+                {{ $slot }}
+            </div>
         </main>
 
         {{-- Footer --}}
@@ -121,6 +130,7 @@
                     <span class="fe-footer__logo">{{ config('synapps.apps.title', config('app.name')) }}</span>
                     <p class="fe-footer__tagline">{{ config('synapps.apps.description') }}</p>
                 </div>
+                @includeWhen($hasCms, 'theme::partials.cms-footer')
                 <p class="fe-footer__copy">
                     &copy; {{ date('Y') }} {{ config('synapps.apps.title', config('app.name')) }}.
                     {{ __('All rights reserved.') }}
@@ -128,6 +138,11 @@
             </div>
         </footer>
     </div>
+
+    {{-- CMS: cookie consent banner (renders only when GA runs and consent is required); resolved at runtime so the layout compiles without synmod-cms. --}}
+    @if ($hasCms)
+        <x-dynamic-component component="cms::cookie-consent" />
+    @endif
 
     @livewireScripts
     @stack('scripts')

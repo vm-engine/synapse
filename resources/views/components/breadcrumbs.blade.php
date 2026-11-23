@@ -5,36 +5,46 @@
     - breadcrumbs (Breadcrumbs|null): VmEngine\Synapse\Services\Helper\Breadcrumbs
 
     Usage: <x-synapse-breadcrumbs :breadcrumbs="$this->breadcrumbs" />
+
+    Variables from VmEngine\Synapse\Components\Breadcrumbs: $crumbs, $homeUrl().
 --}}
-<div {{ $attributes->merge(['class' => 'mb-6 flex flex-wrap items-center justify-between gap-3']) }}>
+<div {{ $attributes->merge(['class' => 'mb-4 flex flex-wrap items-center justify-between gap-4']) }}>
     <h2
-        class="text-xl font-semibold text-gray-800 dark:text-white/90"
+        class="text-xl font-semibold"
         x-text="$data.pageName || ''"
     ></h2>
 
     <nav aria-label="{{ __('Breadcrumb') }}">
-        <ol class="flex items-center gap-1.5">
-            <li>
+        <ol class="flex items-center gap-2">
+            <li class="inline-flex items-center gap-2 text-sm">
                 <a
-                    class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                    class="inline-flex items-center gap-2 text-sm"
                     href="{{ $homeUrl() }}"
                     wire:navigate
                 >
+                    <i
+                        class="ph ph-house-line text-lg!"
+                        aria-hidden="true"
+                    ></i>
                     {{ __('home::menu.be.index') }}
                     @if ($crumbs)
-                        <svg class="stroke-current" width="17" height="16" viewBox="0 0 17 16" fill="none" aria-hidden="true">
-                            <path d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        <i
+                            class="ph ph-caret-right text-lg!"
+                            aria-hidden="true"
+                        ></i>
                     @endif
                 </a>
             </li>
             @foreach ($crumbs as $crumb)
-                <li class="text-sm text-gray-800 dark:text-white/90">
-                    @if (! empty($crumb['icon']))
-                        <span class="{{ $crumb['icon'] }}" aria-hidden="true"></span>
+                <li class="inline-flex items-center gap-2 text-sm">
+                    @if (!empty($crumb['icon']))
+                        <i
+                            class="{{ $crumb['icon'] }} text-lg!"
+                            aria-hidden="true"
+                        ></i>
                     @endif
                     <a
-                        class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                        class="inline-flex items-center gap-2 text-sm"
                         href="{{ $crumb['url'] }}"
                         title="{{ $crumb['label'] }}"
                         wire:navigate
@@ -42,9 +52,10 @@
                     >
                         {{ $crumb['label'] }}
                         @unless ($crumb['last'])
-                            <svg class="stroke-current" width="17" height="16" viewBox="0 0 17 16" fill="none" aria-hidden="true">
-                                <path d="M6.0765 12.667L10.2432 8.50033L6.0765 4.33366" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
+                            <i
+                                class="ph ph-caret-right text-lg!"
+                                aria-hidden="true"
+                            ></i>
                         @endunless
                     </a>
                 </li>

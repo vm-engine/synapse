@@ -226,14 +226,13 @@ test('resolveThemeLayout uses fallback theme when active theme layout file missi
     expect($view)->toBe('theme-fallback::app');
 });
 
-test('resolveThemeLayout falls back to synapps default when both active and fallback theme layout files missing', function () {
+test('resolveThemeLayout throws a clear error when neither theme has the layout', function (string $layout) {
     config(['synapps.apps.themes.active' => 'nonexistent-theme']);
     config(['synapps.apps.themes.fallback' => 'also-nonexistent-theme']);
 
-    $view = $this->service->resolveThemeLayout('app');
-
-    expect($view)->toBe('synapps::components.layouts.app');
-});
+    expect(fn () => $this->service->resolveThemeLayout($layout))
+        ->toThrow(RuntimeException::class, "Theme layout [{$layout}] not found");
+})->with(['app', 'frontend', 'guest']);
 
 test('resolveThemeLayout uses fallback theme for frontend layout', function () {
     config(['synapps.apps.themes.active' => 'nonexistent-theme']);
@@ -243,30 +242,12 @@ test('resolveThemeLayout uses fallback theme for frontend layout', function () {
     expect($view)->toBe('theme-fallback::frontend');
 });
 
-test('resolveThemeLayout falls back to synapps default for frontend layout when both tiers missing', function () {
-    config(['synapps.apps.themes.active' => 'nonexistent-theme']);
-    config(['synapps.apps.themes.fallback' => 'also-nonexistent-theme']);
-
-    $view = $this->service->resolveThemeLayout('frontend');
-
-    expect($view)->toBe('synapps::components.layouts.layout');
-});
-
 test('resolveThemeLayout uses fallback theme for guest layout', function () {
     config(['synapps.apps.themes.active' => 'nonexistent-theme']);
 
     $view = $this->service->resolveThemeLayout('guest');
 
     expect($view)->toBe('theme-fallback::guest');
-});
-
-test('resolveThemeLayout falls back to synapps default for guest layout when both tiers missing', function () {
-    config(['synapps.apps.themes.active' => 'nonexistent-theme']);
-    config(['synapps.apps.themes.fallback' => 'also-nonexistent-theme']);
-
-    $view = $this->service->resolveThemeLayout('guest');
-
-    expect($view)->toBe('synapps::components.layouts.guest');
 });
 
 // ─── getActiveTheme ───────────────────────────────────────────────────────────

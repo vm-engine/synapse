@@ -60,6 +60,10 @@ class SynAppsCopyThemes extends Command
             }
         }
 
+        if (in_array('default', $themes, true) && ! $this->copyPaginationViews($stubsBase, $force)) {
+            $success = false;
+        }
+
         if ($success) {
             $this->newLine();
             $this->components->success('Theme(s) copied successfully.');
@@ -135,6 +139,43 @@ class SynAppsCopyThemes extends Command
         }
 
         $this->components->info("Theme [{$theme}] copied to synapps/resources/themes/{$theme}");
+
+        return true;
+    }
+
+    /**
+     * The default theme restyles Livewire's pagination, which lives outside the theme folder
+     * (resources/views/vendor/livewire), so the views ship beside the themes and are published
+     * with the default theme. Files the project already has are kept unless --force is given.
+     */
+    private function copyPaginationViews(string $stubsBase, bool $force): bool
+    {
+        $source = dirname($stubsBase).DS.'views'.DS.'vendor'.DS.'livewire';
+        $destination = base_path('resources'.DS.'views'.DS.'vendor'.DS.'livewire');
+
+        if (! is_dir($destination) && ! mkdir($destination, 0777, true) && ! is_dir($destination)) {
+            $this->components->error('Failed to create resources/views/vendor/livewire.');
+
+            return false;
+        }
+
+        foreach (glob($source.DS.'*.blade.php') ?: [] as $file) {
+            $target = $destination.DS.basename($file);
+
+            if (is_file($target) && ! $force) {
+                $this->components->warn(basename($file).' already exists in resources/views/vendor/livewire. Use --force to overwrite.');
+
+                continue;
+            }
+
+            if (! copy($file, $target)) {
+                $this->components->error('Failed to copy '.basename($file).'.');
+
+                return false;
+            }
+        }
+
+        $this->components->info('Livewire pagination views published to resources/views/vendor/livewire');
 
         return true;
     }

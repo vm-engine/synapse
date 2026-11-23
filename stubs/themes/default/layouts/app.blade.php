@@ -36,17 +36,16 @@
 <body
     id="page-top"
     x-data="{ page: '{{ synav()->getActiveMenu() }}', 'loaded': true, 'darkMode': $persist(false).as('darkMode'), 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }"
-    :class="{ 'dark bg-gray-900': darkMode === true }"
+    :class="{ 'dark bg-neutral-800': darkMode === true }"
 >
-    <x-synapse-loader />
     <div class="page-wrapper">
-        @include('synapps::components.layouts.partials.sidebar')
+        @include('theme::partials.sidebar')
         <div class="main-container">
-            @include('synapps::components.layouts.partials.overlay')
-            @include('synapps::components.layouts.partials.header')
+            @include('theme::partials.overlay')
+            @include('theme::partials.header')
 
             <main>
-                <div class="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
+                <div class="p-4 lg:p-6">
                     {{ $slot }}
                 </div>
             </main>

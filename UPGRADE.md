@@ -471,7 +471,7 @@ onAlpine(() => {
 });
 ```
 
-If your project uses the generic fallback layout, also load the base entries in `synapps/resources/views/components/layouts/layout.blade.php`: `@vite(['resources/css/base.css', 'resources/css/app.css', 'resources/js/base.js', 'resources/js/app.js'])`. Rebuild assets (`npm run build`) after updating JS.
+Rebuild assets (`npm run build`) after updating JS. (The generic `synapps::components.layouts.*` fallback layouts this note once covered are removed — see "Removal of the synapps fallback layouts" below.)
 
 ### Upgrading to v3.7.0: modal title/footer, field and empty-state components
 
@@ -494,6 +494,20 @@ npm run build
 ```
 
 Projects that copied a theme `frontend.blade.php`: replace `route('backend.home.dashboard')` with `backend_route('home.dashboard')` and the `Route::has()` check with `Route::has(backend_route('home.dashboard', nameOnly: true))`.
+
+### Removal of the synapps fallback layouts (breaking)
+
+The `synapps::components.layouts.*` and `synapps::layouts.app` fallback layouts, their `nav/` and `partials/` views and the Bootstrap layouts are gone from the stubs, and `synapps:copy-resources --layouts` with them. `ThemeService::resolveThemeLayout()` now throws a `RuntimeException` when neither the active nor the fallback theme ships the layout, instead of returning a `synapps::` view. Every page renders through the active theme.
+
+**Do this:**
+
+1. **Install a theme** if the project has none: `php artisan synapps:copy-themes default` (then `npm run build`).
+2. **Pages**: replace `<x-synapps::layouts.app>` wrappers and `#[Layout('synapps::components.layouts.layout')]` with a Livewire page that uses the default layout (backend pages), or `->layout(theme_service()->resolveThemeLayout('frontend'))` (public pages). See `stubs/synapps/modules/home` for both.
+3. **Breadcrumbs / loader**: replace `@include('synapps::components.layouts.partials.breadcrumbs', ['breadcrumbs' => $this->breadcrumbs])` with `<x-synapse-breadcrumbs :breadcrumbs="$this->breadcrumbs" />` (restyle it with a vendor view override at `resources/views/vendor/synapse/components/breadcrumbs.blade.php`) and the loader partial with `<x-synapse-loader />`.
+4. **Sidebar**: render the menu with `<x-synapse::nav.menu-item :item="$menu" :itemKey="$key" />` instead of `<x-synapps::layouts.nav.menu-item>`.
+5. **Clean up**: delete your copies of `synapps/resources/views/components/layouts` and `synapps/resources/views/layouts` once nothing references them (`grep -rn "synapps::components.layouts\|synapps::layouts\|x-synapps::layouts" app resources synapps`).
+
+`synapps:patch layouts` still adds the nav badge / `external` support to legacy nav views if you keep them; it does nothing when they are absent.
 
 ## Deprecation Warnings
 

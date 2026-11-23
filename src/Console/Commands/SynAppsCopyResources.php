@@ -17,7 +17,6 @@ class SynAppsCopyResources extends Command
     protected $signature = 'synapps:copy-resources
                             {--css : Copy CSS files only}
                             {--js : Copy JS files only}
-                            {--layouts : Copy layout files (includes nav components)}
                             {--assets : Copy static assets (images, webfonts)}
                             {--all : Copy everything (default if no options specified)}
                             {--force : Overwrite existing files without confirmation}';
@@ -27,7 +26,7 @@ class SynAppsCopyResources extends Command
      *
      * @var string
      */
-    protected $description = 'Re-copy layout files, CSS, JS, and assets from Synapse stubs to synapps/resources';
+    protected $description = 'Re-copy CSS, JS, and assets from Synapse stubs to synapps/resources';
 
     /**
      * Execute the console command.
@@ -38,7 +37,6 @@ class SynAppsCopyResources extends Command
         $copyAll = $this->option('all') || ! $this->hasAnyOption();
         $copyCss = $copyAll || $this->option('css');
         $copyJs = $copyAll || $this->option('js');
-        $copyLayouts = $copyAll || $this->option('layouts');
         $copyAssets = $copyAll || $this->option('assets');
         $force = (bool) $this->option('force');
 
@@ -83,30 +81,6 @@ class SynAppsCopyResources extends Command
                 $stubsPath.DS.'js',
                 $destPath.DS.'js',
                 'JavaScript files',
-                $force
-            );
-        }
-
-        // Copy layout files (includes nav components)
-        if ($copyLayouts) {
-            $copied |= $this->copyResource(
-                $stubsPath.DS.'views'.DS.'layouts',
-                $destPath.DS.'views'.DS.'layouts',
-                'Layout files',
-                $force
-            );
-
-            $copied |= $this->copyResource(
-                $stubsPath.DS.'views'.DS.'components'.DS.'layouts',
-                $destPath.DS.'views'.DS.'components'.DS.'layouts',
-                'Component layout files',
-                $force
-            );
-
-            $copied |= $this->copyResource(
-                $stubsPath.DS.'views'.DS.'components'.DS.'nav',
-                $destPath.DS.'views'.DS.'components'.DS.'nav',
-                'Navigation components',
                 $force
             );
         }
@@ -198,7 +172,6 @@ class SynAppsCopyResources extends Command
     {
         return $this->option('css')
             || $this->option('js')
-            || $this->option('layouts')
             || $this->option('assets');
     }
 }

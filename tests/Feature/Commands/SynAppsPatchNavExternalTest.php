@@ -20,7 +20,7 @@ beforeEach(function () {
     }
     $this->navDir = base_path('synapps/resources/views/components/layouts/nav');
     File::makeDirectory($this->navDir, 0755, true, true);
-    $this->stubDir = __DIR__.'/../../../stubs/synapps/resources/views/components/layouts/nav';
+    $this->stubDir = __DIR__.'/../../fixtures/legacy-nav';
     // What an existing host has: the stub without the two external blocks.
     $this->attrs = "        @if (!empty(\$item['external']))\n            target=\"_blank\" rel=\"noopener\"\n        @else\n            wire:navigate\n        @endif\n";
     $this->icon = "        @if (!empty(\$item['external']))\n            <span class=\"ph ph-arrow-square-out\" aria-hidden=\"true\" :class=\"sidebarToggle ? 'lg:hidden' : ''\"></span>\n            <span class=\"sr-only\">{{ __('(opens in a new tab)') }}</span>\n        @endif\n";

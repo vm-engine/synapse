@@ -205,9 +205,9 @@ $theme = $themeService->getActiveTheme();
 $layoutType = $themeService->getCurrentLayoutType();
 // → 'app', 'frontend', or 'guest'
 
-// Resolve theme layout with fallback
+// Resolve theme layout (throws a RuntimeException when no theme ships it)
 $view = $themeService->resolveThemeLayout('app');
-// → 'theme::app' or 'theme-fallback::app' or 'synapps::components.layouts.app'
+// → 'theme::app' or 'theme-fallback::app'
 
 // Get theme path
 $path = $themeService->getThemePath('css/theme.css');
@@ -577,11 +577,12 @@ npm run dev
 
 ## Theme Fallback System
 
-Synapse implements a three-tier fallback system for theme layouts:
+Synapse resolves theme layouts through a two-tier fallback chain:
 
 1. **Active Theme** - First tries to load from `synapps/resources/themes/{active}/layouts/`
 2. **Fallback Theme** - If not found, tries `synapps/resources/themes/{fallback}/layouts/`
-3. **Default Layouts** - Finally falls back to Synapse default layouts in `synapps::components.layouts.*`
+
+If neither theme ships the layout, `resolveThemeLayout()` throws a `RuntimeException` telling you to run `php artisan synapps:copy-themes`; there is no built-in layout beyond the themes.
 
 **Example Resolution:**
 
@@ -599,8 +600,7 @@ $view = theme_service()->resolveThemeLayout('app');
 // 2. synapps/resources/themes/default/layouts/app.blade.php
 //    → Returns 'theme-fallback::app'
 //
-// 3. vendor/vm-engine/synapse/resources/views/components/layouts/app.blade.php
-//    → Returns 'synapps::components.layouts.app'
+// 3. Neither exists → RuntimeException (run php artisan synapps:copy-themes)
 ```
 
 ---
@@ -953,7 +953,7 @@ Theme layouts use a fallback system. Check:
 
 1. Active theme has layout: `synapps/resources/themes/{active}/layouts/{layout}.blade.php`
 2. Fallback theme has layout: `synapps/resources/themes/{fallback}/layouts/{layout}.blade.php`
-3. Synapse default exists: `vendor/vm-engine/synapse/resources/views/components/layouts/{layout}.blade.php`
+3. If neither exists, install the default theme: `php artisan synapps:copy-themes default`
 
 ### Styles not applying
 
