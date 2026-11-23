@@ -7,6 +7,7 @@ namespace VmEngine\Synapse\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Throwable;
+use VmEngine\Synapse\Services\Module\ModuleLifecycleRunner;
 
 use function Laravel\Prompts\confirm;
 
@@ -20,7 +21,8 @@ class SynAppsRemoveModule extends Command
     protected $signature = 'synapps:remove-module
         {moduleName : The folder name of the module under synapps/modules}
         {--permanent : Permanently delete the module instead of moving it to .trash}
-        {--force : Remove without asking for confirmation (also implied by --no-interaction)}';
+        {--force : Remove without asking for confirmation (also implied by --no-interaction)}
+        {--no-hooks : Do not run the module\'s uninstall hook}';
 
     /**
      * The console command description.
@@ -66,6 +68,21 @@ class SynAppsRemoveModule extends Command
             $this->components->warn('Cancelled.');
 
             return self::SUCCESS;
+        }
+
+        if (! $this->option('no-hooks')) {
+            try {
+                $manifest = read_json_file($modulePath.DS.'module.json');
+
+                (new ModuleLifecycleRunner)->uninstall(
+                    (string) ($manifest['id'] ?? $moduleName),
+                    isset($manifest['lifecycle']) ? (string) $manifest['lifecycle'] : null,
+                );
+            } catch (Throwable $e) {
+                $this->components->error("Uninstall hook failed: {$e->getMessage()} (use --no-hooks to remove the module anyway).");
+
+                return self::FAILURE;
+            }
         }
 
         if ($permanent) {

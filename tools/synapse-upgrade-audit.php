@@ -39,6 +39,8 @@ declare(strict_types=1);
  *     autoFixable: bool,
  *     extensions: array<int, string>,
  *     onlyAfter?: string,
+ *     unlessFileMatches?: string,
+ *     firstMatchOnly?: bool,
  * }>
  */
 function synapseUpgradeAuditRules(): array
@@ -102,6 +104,34 @@ function synapseUpgradeAuditRules(): array
             'pattern' => '/addEventListener\(\s*[\'"]alpine:init[\'"]\s*,\s*(\(|function\b|async\b)/',
             'autoFixable' => false,
             'extensions' => ['js', 'blade.php'],
+        ],
+        [
+            'id' => 'H',
+            'category' => 'module-contract',
+            'label' => 'module.json without "contract": 2 (legacy contract 1, support removed in the next major) — add the key, or run php artisan synapps:module:validate --fix',
+            // The module's own "id" line; the finding is reported once per file, and only when the file has no contract key.
+            'pattern' => '/^\s*"id"\s*:/',
+            'unlessFileMatches' => '/"contract"\s*:/',
+            'firstMatchOnly' => true,
+            'autoFixable' => true,
+            'extensions' => ['json'],
+        ],
+        [
+            'id' => 'I',
+            'category' => 'module-computed-key',
+            'label' => '"is_package" in module.json — the config builder computes it from where the module lives; remove it',
+            'pattern' => '/^\s*"is_package"\s*:/',
+            'autoFixable' => true,
+            'extensions' => ['json'],
+        ],
+        [
+            'id' => 'J',
+            'category' => 'fallback-layouts',
+            'label' => "synapps fallback layout reference (removed in the next major) — use the active theme's layout: a Livewire page without #[Layout], theme_service()->resolveThemeLayout('app'|'frontend'|'guest'), <x-synapse-breadcrumbs>, <x-synapse::nav.menu-item>",
+            // The lookbehind keeps a closing </x-synapps::layouts.app> from counting as a second hit for the same tag.
+            'pattern' => '/<x-synapps::layouts\.|synapps::components\.layouts|(?<!x-)synapps::layouts\./',
+            'autoFixable' => false,
+            'extensions' => ['php'],
         ],
     ];
 }
@@ -215,7 +245,7 @@ function synapseUpgradeAuditFindFiles(string $projectRoot): array
         /** @var SplFileInfo $fileInfo */
         $name = $fileInfo->getFilename();
 
-        if (str_ends_with($name, '.blade.php') || str_ends_with($name, '.php') || str_ends_with($name, '.js')) {
+        if (str_ends_with($name, '.blade.php') || str_ends_with($name, '.php') || str_ends_with($name, '.js') || $name === 'module.json') {
             $files[] = $fileInfo->getPathname();
         }
     }
@@ -266,6 +296,12 @@ function synapseUpgradeAuditScan(string $projectRoot): array
                 continue;
             }
 
+            // A rule with 'unlessFileMatches' only applies to files that do NOT match it (e.g. a
+            // module.json that has no "contract" key).
+            if (isset($rule['unlessFileMatches']) && preg_match($rule['unlessFileMatches'], $contents) === 1) {
+                continue;
+            }
+
             // A rule with 'onlyAfter' ignores lines until one matches that pattern; a file without
             // such a line has no findings for it.
             $active = ! isset($rule['onlyAfter']);
@@ -287,6 +323,11 @@ function synapseUpgradeAuditScan(string $projectRoot): array
                         'label' => $rule['label'],
                         'autoFixable' => $rule['autoFixable'],
                     ];
+
+                    // 'firstMatchOnly': one finding per file (e.g. the id line of a module.json).
+                    if (! empty($rule['firstMatchOnly'])) {
+                        break;
+                    }
                 }
             }
         }

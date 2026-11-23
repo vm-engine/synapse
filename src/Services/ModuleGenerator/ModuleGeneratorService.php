@@ -321,6 +321,7 @@ class ModuleGeneratorService
         $idCases = $this->namespaceResolver->generateIdCases($name);
 
         $config = [
+            'contract' => 2,
             'id' => $idCases['snake'],
             'id_case' => $idCases,
             'name' => $options['display_name'] ?? Str::title(str_replace('_', ' ', $idCases['snake'])),

@@ -122,3 +122,33 @@ it('flags anonymous alpine:init registrations (rule G)', function () {
         ->toContain('legacy.js')
         ->not->toContain('fine.js');
 });
+
+it('flags a module.json without a contract and a builder-computed is_package (rules H and I)', function () {
+    mkdir($this->fixtureRoot.'/synapps/modules/old', 0777, true);
+    mkdir($this->fixtureRoot.'/synapps/modules/new', 0777, true);
+    file_put_contents($this->fixtureRoot.'/synapps/modules/old/module.json', "{\n    \"id\": \"old\",\n    \"is_package\": true,\n    \"nav\": {\"backend\": {\"x\": {\"id\": \"x\"}}}\n}\n");
+    file_put_contents($this->fixtureRoot.'/synapps/modules/new/module.json', "{\n    \"contract\": 2,\n    \"id\": \"new\"\n}\n");
+
+    exec(sprintf('php %s --path=%s 2>&1', escapeshellarg($this->scriptPath), escapeshellarg($this->fixtureRoot)), $output, $exitCode);
+    $report = (string) file_get_contents($this->fixtureRoot.'/SYNAPSE_UPGRADE_AUDIT.md');
+
+    expect($exitCode)->toBe(0)
+        ->and($report)->toContain('module-contract')
+        ->toContain('module-computed-key')
+        ->toContain('modules/old/module.json')
+        ->not->toContain('modules/new/module.json')
+        ->and(substr_count($report, 'modules/old/module.json'))->toBe(2); // one finding per rule: the id line and the is_package line
+});
+
+it('flags references to the removed synapps fallback layouts (rule J)', function () {
+    file_put_contents($this->fixtureRoot.'/resources/views/page.blade.php', "<x-synapps::layouts.app>\n</x-synapps::layouts.app>\n");
+    file_put_contents($this->fixtureRoot.'/resources/views/fine.blade.php', "<x-synapse::nav.menu-item />\n");
+
+    exec(sprintf('php %s --path=%s 2>&1', escapeshellarg($this->scriptPath), escapeshellarg($this->fixtureRoot)), $output, $exitCode);
+    $report = (string) file_get_contents($this->fixtureRoot.'/SYNAPSE_UPGRADE_AUDIT.md');
+
+    expect($exitCode)->toBe(0)
+        ->and($report)->toContain('fallback-layouts')
+        ->toContain('page.blade.php')
+        ->not->toContain('fine.blade.php');
+});

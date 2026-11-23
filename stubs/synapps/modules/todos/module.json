@@ -1,4 +1,5 @@
 {
+    "contract": 2,
     "id": "todos",
     "id_case": {
         "snake": "todos",

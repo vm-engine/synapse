@@ -11,7 +11,10 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 use VmEngine\Synapse\Services\Upgrade\Rules\AlpineInitOnlyRule;
 use VmEngine\Synapse\Services\Upgrade\Rules\BladeTagNotationRule;
+use VmEngine\Synapse\Services\Upgrade\Rules\FallbackLayoutRule;
 use VmEngine\Synapse\Services\Upgrade\Rules\JsLivewireHooksRule;
+use VmEngine\Synapse\Services\Upgrade\Rules\ModuleComputedKeyRule;
+use VmEngine\Synapse\Services\Upgrade\Rules\ModuleContractRule;
 use VmEngine\Synapse\Services\Upgrade\Rules\RegisterMethodsRule;
 use VmEngine\Synapse\Services\Upgrade\Rules\RouteGetLivewireCandidateRule;
 use VmEngine\Synapse\Services\Upgrade\Rules\RouteLivewireNotationRule;
@@ -43,6 +46,9 @@ class UpgradeAuditService
             new RouteGetLivewireCandidateRule,
             new ThemeScriptsInBodyRule,
             new AlpineInitOnlyRule,
+            new ModuleContractRule,
+            new ModuleComputedKeyRule,
+            new FallbackLayoutRule,
         ];
     }
 
@@ -164,7 +170,7 @@ class UpgradeAuditService
     }
 
     /**
-     * PHP and JS files under the project root. Excluded directories (vendor, node_modules, …) are
+     * PHP and JS files, plus every module.json, under the project root. Excluded directories (vendor, node_modules, …) are
      * skipped at any depth before they are opened, so their contents are never read; directories
      * that cannot be opened are skipped too.
      *
@@ -188,7 +194,7 @@ class UpgradeAuditService
             /** @var SplFileInfo $fileInfo */
             $name = $fileInfo->getFilename();
 
-            if (str_ends_with($name, '.blade.php') || str_ends_with($name, '.php') || str_ends_with($name, '.js')) {
+            if (str_ends_with($name, '.blade.php') || str_ends_with($name, '.php') || str_ends_with($name, '.js') || $name === 'module.json') {
                 $files[] = $fileInfo->getPathname();
             }
         }

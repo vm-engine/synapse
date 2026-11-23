@@ -18,6 +18,11 @@ it('references no synapps fallback layout from the stubs or the source', functio
 
     foreach (['stubs', 'src'] as $dir) {
         foreach (File::allFiles(__DIR__.'/../../../'.$dir) as $file) {
+            // The upgrade-audit rule names the removed layouts on purpose, to flag them in projects.
+            if ($file->getFilename() === 'FallbackLayoutRule.php') {
+                continue;
+            }
+
             if (str_ends_with($file->getFilename(), '.php')) {
                 expect(preg_match($pattern, $file->getContents()))->toBe(0, $file->getRelativePathname());
             }

@@ -40,7 +40,9 @@ Package guidance for **vm-engine/synapse** - Laravel modular architecture system
 | `synapps:copy-themes` | Copy stub themes | Refreshing bundled themes | Yes | No |
 | `synapps:make` | Create a module component (`object module name`, e.g. `livewire`, `--mfc/--sfc/--class`) | Building out a module | Yes | No |
 | `synapps:make-theme` | Create new theme from template | Custom themes | Yes | No |
-| `synapps:remove-module` | Move a module to `.trash` (or `--permanent`; `--force`/`-n` skips the prompt) and rediscover | Retiring a module | No | No |
+| `synapps:module:validate` | Validate `module.json` against the contract (`--fix` adds `"contract": 2`, drops `is_package`) | After editing a module.json | Yes | Gate in `synapps:discover` |
+| `synapps:module:upgrade` | Run module install/upgrade hooks and record installed versions (`--pretend`, `--adopt`) | After `migrate` on deploy | Yes | No |
+| `synapps:remove-module` | Move a module to `.trash` (or `--permanent`; `--force`/`-n` skips the prompt), run its uninstall hook (`--no-hooks` skips) and rediscover | Retiring a module | No | No |
 | `synapps:reconfig` | Interactively update core `apps.json` fields | Renaming app/changing domains after setup | Yes | No |
 | `synapps:vendor-fonts` | Self-host a theme's Google Fonts | Removing third-party font CDN calls | Yes | No |
 | `synapps:publish-settings` | Publish Settings module | When you need settings module | Yes | No |
@@ -64,8 +66,8 @@ php artisan synapps:upgrade-audit --apply      # also rewrite auto-fixable findi
 **Options:** `--apply`, `--only=*` (restrict to rule IDs, e.g. `--only=A`), `--force` (skip git-clean check + confirmation), `--output=` (report path)
 
 **Detects:**
-- Auto-fixable: Blade `<livewire:module.name>` dot-notation → `::` namespace notation, `Route::livewire()` dotted string targets, removed `registerMfcComponents()`/`registerLivewireComponents()` calls
-- Manual-review only (never auto-fixed): Livewire v3 `Livewire.hook()` JS calls (need porting to `Livewire.interceptMessage()`), `Route::get(Component::class)` candidates, `@themeScripts(...)` after `</head>` in a layout (rule F — must be in `<head>` so `wire:navigate` waits for it), Alpine components registered only in an anonymous `alpine:init` callback (rule G — missing after a cross-layout `wire:navigate`)
+- Auto-fixable: Blade `<livewire:module.name>` dot-notation → `::` namespace notation, `Route::livewire()` dotted string targets, removed `registerMfcComponents()`/`registerLivewireComponents()` calls, `module.json` without `"contract": 2` (rule H — adds the key) and a builder-computed `"is_package"` in `module.json` (rule I — removes it)
+- Manual-review only (never auto-fixed): Livewire v3 `Livewire.hook()` JS calls (need porting to `Livewire.interceptMessage()`), `Route::get(Component::class)` candidates, `@themeScripts(...)` after `</head>` in a layout (rule F — must be in `<head>` so `wire:navigate` waits for it), Alpine components registered only in an anonymous `alpine:init` callback (rule G — missing after a cross-layout `wire:navigate`), references to the removed `synapps` fallback layouts — `<x-synapps::layouts.*>`, `synapps::components.layouts.*`, `synapps::layouts.*` (rule J — use the active theme's layout)
 
 **If the project is stuck on a version too old to have this command**, copy the self-contained standalone script `vendor/vm-engine/synapse/tools/synapse-upgrade-audit.php` into the project root and run `php synapse-upgrade-audit.php` directly — no autoload/Composer dependency, audit-only. See [UPGRADE.md](UPGRADE.md#before-you-upgrade) and [docs/COMMANDS.md](docs/COMMANDS.md#synappsupgrade-audit).
 

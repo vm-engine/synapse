@@ -54,6 +54,8 @@ use VmEngine\Synapse\Console\Commands\SynAppsDiscover;
 use VmEngine\Synapse\Console\Commands\SynAppsLinkErrors;
 use VmEngine\Synapse\Console\Commands\SynAppsMake;
 use VmEngine\Synapse\Console\Commands\SynAppsMakeTheme;
+use VmEngine\Synapse\Console\Commands\SynAppsModuleUpgrade;
+use VmEngine\Synapse\Console\Commands\SynAppsModuleValidate;
 use VmEngine\Synapse\Console\Commands\SynAppsPatchResources;
 use VmEngine\Synapse\Console\Commands\SynAppsPublishSettings;
 use VmEngine\Synapse\Console\Commands\SynAppsReconfig;
@@ -77,6 +79,7 @@ use VmEngine\Synapse\Http\Middlewares\SecureHeaders;
 use VmEngine\Synapse\Nav\NavBadgeRepository;
 use VmEngine\Synapse\Services\DbConfig;
 use VmEngine\Synapse\Services\DbLang;
+use VmEngine\Synapse\Services\Module\ModuleRequirements;
 use VmEngine\Synapse\Services\SynapseUtils;
 use VmEngine\Synapse\Services\SyNav;
 use VmEngine\Synapse\Services\SynSearchable;
@@ -122,6 +125,8 @@ class SynapseServiceProvider extends ServiceProvider
                 SynAppsLinkErrors::class,
                 SynAppsConfig::class,
                 SynAppsReconfig::class,
+                SynAppsModuleValidate::class,
+                SynAppsModuleUpgrade::class,
                 SynAppsRemoveModule::class,
                 SynAppsPublishSettings::class,
                 SynAppsCopyStubs::class,
@@ -212,6 +217,22 @@ class SynapseServiceProvider extends ServiceProvider
 
         Schema::defaultStringLength(191);
         bcscale(8);
+
+        $this->logUnmetModuleRequirements();
+    }
+
+    /** One warning per unmet module requirement; never throws, so a version check cannot take a site down. */
+    public function logUnmetModuleRequirements(): void
+    {
+        $modules = config('synapps.modules', []);
+
+        if (! is_array($modules) || $modules === []) {
+            return;
+        }
+
+        foreach ((new ModuleRequirements)->unmet($modules, ModuleRequirements::synapseVersion()) as $message) {
+            Log::warning('[synapse] '.$message);
+        }
     }
 
     /**

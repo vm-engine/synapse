@@ -6,6 +6,7 @@ namespace VmEngine\Synapse\Services\ConfigGenerator\Builder;
 
 use Illuminate\Support\Str;
 use VmEngine\Synapse\Services\ConfigGenerator\BuilderBase;
+use VmEngine\Synapse\Services\Module\ModuleFinder;
 
 class Modules extends BuilderBase
 {
@@ -32,12 +33,7 @@ class Modules extends BuilderBase
 
     private function loadModulePackageConfig(): void
     {
-        $modules = array_merge(
-            glob(synapps_path('modules/*/module.json')) ?: [],
-            glob(base_path('vendor/*/synmod-*/module.json')) ?: [],
-            glob(base_path('vendor/*/synmodule-*/module.json')) ?: [],
-            glob(base_path('vendor/*/synapps-*/module.json')) ?: [],
-        );
+        $modules = ModuleFinder::paths();
 
         foreach ($modules as $modulePath) {
             $moduleConfig = read_json_file($modulePath);

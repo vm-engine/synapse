@@ -9,6 +9,9 @@ use Composer\Semver\VersionParser;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Process;
 use UnexpectedValueException;
+use VmEngine\Synapse\Services\Module\ModuleFinder;
+use VmEngine\Synapse\Services\Module\ModuleRequirements;
+use VmEngine\Synapse\Services\Module\ModuleValidator;
 
 class SynAppsDiscover extends Command
 {
@@ -62,6 +65,10 @@ class SynAppsDiscover extends Command
      */
     public function handle(): int
     {
+        if (! $this->modulesAreValid()) {
+            return self::FAILURE;
+        }
+
         $this->packageJson = read_json_file(base_path('package.json'));
         $this->composerJson = read_json_file(base_path('composer.json'));
 
@@ -85,6 +92,36 @@ class SynAppsDiscover extends Command
         }
 
         return $this->reportFailures();
+    }
+
+    /** Hard gate: an invalid contract 2 module or an unmet `requires` stops discovery before anything is rewritten. */
+    private function modulesAreValid(): bool
+    {
+        $validator = new ModuleValidator;
+        $valid = true;
+        $paths = ModuleFinder::paths();
+
+        foreach ($paths as $path) {
+            $report = $validator->validate($path);
+
+            foreach ($report->warnings as $finding) {
+                $this->components->warn("{$report->moduleId}: {$finding['path']} {$finding['message']}");
+            }
+
+            if (! $report->ok()) {
+                $valid = false;
+                foreach ($report->errors as $finding) {
+                    $this->components->error("{$report->moduleId}: {$finding['path']} {$finding['message']}");
+                }
+            }
+        }
+
+        foreach ((new ModuleRequirements)->unmet(ModuleRequirements::fromManifests($paths), ModuleRequirements::synapseVersion()) as $message) {
+            $valid = false;
+            $this->components->error($message);
+        }
+
+        return $valid;
     }
 
     private function discoverSynapseModules(): void

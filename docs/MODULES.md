@@ -88,6 +88,7 @@ The `module.json` file is required for all modules and defines module metadata a
 
 ```json
 {
+    "contract": 2,
     "id": "example",
     "id_case": {
         "snake": "example",
@@ -153,7 +154,43 @@ The `module.json` file is required for all modules and defines module metadata a
 | `load_priority` | int    | ❌       | Load order (lower = earlier, default: 99) |
 | `nav`           | object | ❌       | Navigation configuration                  |
 | `acl`           | object | ❌       | Access control configuration              |
-| `dependencies`  | object | ❌       | npm and Composer dependencies             |
+| `dependencies`  | object | ✅       | npm and Composer dependencies (`npm` and `composer` keys, each with `main` / `dev`) |
+| `contract`      | int    | ✅ (v2)  | Contract version; `2` enables strict validation |
+| `requires`      | object | ❌       | Module / core version constraints, e.g. `{"fm": "^2.0", "synapse": "^4.0"}` |
+| `lifecycle`     | string | ❌       | Class implementing `ModuleLifecycle` (install / upgrade / uninstall hooks) |
+
+## Module contract v2
+
+`"contract": 2` opts a module into a validated manifest, lifecycle hooks and enforced requirements. A module without `contract` still loads (it is a legacy "contract 1" module); every validation finding is then only a warning.
+
+**Validation.** `php artisan synapps:module:validate [id]` checks each authored `module.json` against `resources/schema/module.v2.schema.json`. Required keys: `id`, `id_case`, `name`, `version` (semver), `url_prefix`, `dependencies`. `id_case.snake`, `.pascal` and `.slug` must match `id`; `.studly` may be the camel or the studly form. A module that owns extra top-level keys (`accounting`, `import`, `currency`, …) may describe them in an optional `module.schema.json` next to `module.json` (same JSON-Schema subset); keys nobody declares are only notices (`-v`).
+
+**Computed keys.** `is_package` and `namespaces` are filled in by the config builder from where the module lives. Do not write them in `module.json`; validation warns when they are present, and `synapps:module:validate --fix` removes `is_package` and adds `"contract": 2`.
+
+**Requirements.** `"requires": {"fm": "^2.0", "synapse": "^4.0"}` is keyed by module id (`synapse` means the core package) and uses Composer semver. `synapps:discover` and `synapps:module:upgrade` fail and list every unmet constraint; at normal boot an unmet constraint only logs a warning. A missing required module counts as unmet.
+
+**Lifecycle hooks.** `"lifecycle": "SynApps\\Modules\\Foo\\FooLifecycle"` names a class implementing `VmEngine\Synapse\Contracts\ModuleLifecycle`:
+
+```php
+final class FooLifecycle implements ModuleLifecycle
+{
+    public function install(): void { /* seed default data */ }
+
+    public function upgrade(string $from, string $to): void { /* data fixes between versions */ }
+
+    public function uninstall(): void { /* remove data the module owns */ }
+}
+```
+
+All three must be idempotent; schema changes stay in Laravel migrations. The installed version of each module is recorded in the `synapse_modules` table (core migration).
+
+| Command | What it does |
+| ------- | ------------ |
+| `synapps:module:validate [id] [--fix] [--path=*]` | Validate `module.json` files; `--fix` adds the contract and drops `is_package` |
+| `synapps:module:upgrade [id] [--pretend] [--adopt]` | First sight → `install()`; declared > recorded → `upgrade($from, $to)`; declared < recorded → warning only |
+| `synapps:remove-module <name> [--no-hooks]` | Runs `uninstall()` (unless `--no-hooks`) and forgets the recorded version |
+
+**Deployment.** Run `php artisan migrate`, then `php artisan synapps:module:upgrade`. On an **existing** deployment run `php artisan synapps:module:upgrade --adopt` once first: it records the current versions without running install hooks on live data.
 
 ---
 
@@ -174,6 +211,7 @@ Create `synapps/modules/example/module.json`:
 
 ```json
 {
+    "contract": 2,
     "id": "example",
     "id_case": {
         "snake": "example",

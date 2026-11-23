@@ -206,3 +206,56 @@ it('flags anonymous alpine:init registrations as manual review only (rule G)', f
     ])->and($findings[0]->category)->toBe('alpine-init-only')
         ->and($findings[0]->autoFixable)->toBeFalse();
 });
+
+it('flags a module.json without a contract and adds it when applying (rule H)', function () {
+    writeFixtureFile($this->fixtureRoot, 'synapps/modules/demo/module.json', "{\n    \"id\": \"demo\",\n    \"name\": \"Demo\",\n    \"nav\": {\"backend\": {\"x\": {\"id\": \"x\"}}}\n}\n");
+    writeFixtureFile($this->fixtureRoot, 'synapps/modules/ok/module.json', "{\n    \"contract\": 2,\n    \"id\": \"ok\"\n}\n");
+
+    $findings = $this->service->scan($this->fixtureRoot, ['H'])->findings;
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->file)->toBe('synapps/modules/demo/module.json')
+        ->and($findings[0]->line)->toBe(2)
+        ->and($findings[0]->category)->toBe('module-contract')
+        ->and($findings[0]->autoFixable)->toBeTrue();
+
+    $this->service->apply($this->fixtureRoot, ['H']);
+
+    expect(json_decode((string) file_get_contents($this->fixtureRoot.'/synapps/modules/demo/module.json'), true)['contract'])->toBe(2)
+        ->and($this->service->scan($this->fixtureRoot, ['H'])->findings)->toBe([]);
+});
+
+it('flags a builder-computed is_package in module.json and removes it when applying (rule I)', function () {
+    writeFixtureFile($this->fixtureRoot, 'synapps/modules/demo/module.json', "{\n    \"contract\": 2,\n    \"id\": \"demo\",\n    \"is_package\": true,\n    \"name\": \"Demo\"\n}\n");
+
+    $findings = $this->service->scan($this->fixtureRoot, ['I'])->findings;
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->line)->toBe(4)
+        ->and($findings[0]->category)->toBe('module-computed-key')
+        ->and($findings[0]->autoFixable)->toBeTrue();
+
+    $this->service->apply($this->fixtureRoot, ['I']);
+
+    expect((string) file_get_contents($this->fixtureRoot.'/synapps/modules/demo/module.json'))->not->toContain('is_package');
+});
+
+it('does not scan module.json files inside vendor (rules H and I)', function () {
+    writeFixtureFile($this->fixtureRoot, 'vendor/acme/synmod-x/module.json', "{\n    \"id\": \"x\",\n    \"is_package\": true\n}\n");
+
+    expect($this->service->scan($this->fixtureRoot, ['H', 'I'])->findings)->toBe([]);
+});
+
+it('flags references to the removed synapps fallback layouts as manual review only (rule J)', function () {
+    writeFixtureFile($this->fixtureRoot, 'app/Livewire/Page.php', "<?php\n#[Layout('synapps::components.layouts.layout')]\nclass Page {}\n");
+    writeFixtureFile($this->fixtureRoot, 'resources/views/a.blade.php', "<x-synapps::layouts.app>\n</x-synapps::layouts.app>\n@include('synapps::components.layouts.partials.sidebar')\n<x-synapse::nav.menu-item />\n");
+
+    $findings = $this->service->scan($this->fixtureRoot, ['J'])->findings;
+
+    expect(array_map(fn ($f) => $f->file.':'.$f->line, $findings))->toEqualCanonicalizing([
+        'app/Livewire/Page.php:2',
+        'resources/views/a.blade.php:1',
+        'resources/views/a.blade.php:3',
+    ])->and($findings[0]->category)->toBe('fallback-layouts')
+        ->and($findings[0]->autoFixable)->toBeFalse();
+});

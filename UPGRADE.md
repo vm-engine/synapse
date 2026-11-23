@@ -509,6 +509,17 @@ The `synapps::components.layouts.*` and `synapps::layouts.app` fallback layouts,
 
 `synapps:patch layouts` still adds the nav badge / `external` support to legacy nav views if you keep them; it does nothing when they are absent.
 
+### Module contract v2
+
+Modules can opt into a validated manifest, lifecycle hooks and enforced requirements. Nothing breaks if you do nothing: a module without `"contract": 2` still loads and only gets validation warnings. Contract 1 support is removed in the next major.
+
+1. **Migrate each module's `module.json`:** run `php artisan synapps:module:validate --fix` (adds `"contract": 2` and removes `is_package`, which the config builder computes), then fix anything it still reports. `id_case` stays; its `snake`, `pascal` and `slug` must match `id`.
+2. **Declare module-owned keys** (`accounting`, `import`, `currency`, …) in an optional `module.schema.json` next to `module.json` to have them validated; undeclared keys are only notices (`-v`).
+3. **Optionally** add `"requires": {"fm": "^2.0", "synapse": "^4.0"}` and/or `"lifecycle": "Your\\Lifecycle\\Class"` (see [docs/MODULES.md](docs/MODULES.md#module-contract-v2)).
+4. **Deploy:** `php artisan migrate` creates `synapse_modules`. On an existing deployment run `php artisan synapps:module:upgrade --adopt` once (records the current versions without running install hooks), then `php artisan synapps:module:upgrade` after every release.
+
+`php artisan synapps:discover` now stops on an invalid contract 2 module or an unmet `requires` constraint.
+
 ## Deprecation Warnings
 
 Synapse uses Laravel's logging system to warn about deprecated features:
