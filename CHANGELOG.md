@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-11-23
+
+> **Major release — read [UPGRADE.md](UPGRADE.md) first.** Breaking: the `synapps` fallback layouts are gone and `ThemeService::resolveThemeLayout()` now throws when no theme ships the layout (run `php artisan synapps:copy-themes`); `synapps:copy-resources --layouts` is removed. Projects keep working on their current theme and views until they upgrade; `php artisan synapps:upgrade-audit` (rules H–J) lists what needs attention. Modules without `"contract": 2` still load but are deprecated.
+
 ### Removed
-- **BREAKING:** the `synapps` fallback layouts — `synapps::components.layouts.{app,layout,app-bootstrap,sidebar-bootstrap}`, `synapps::layouts.app`, the `nav/` and `partials/` views (the old `breadcrumbs` and `loader` shims included) and the Bootstrap layouts — are gone from the stubs, so new projects no longer get them. `ThemeService::resolveThemeLayout()` now throws a `RuntimeException` ("Run `php artisan synapps:copy-themes`") when neither the active nor the fallback theme has the layout, instead of returning a `synapps::` view; boot tolerates a project that has no theme yet. `synapps:copy-resources --layouts` is removed. See UPGRADE.md → "Removal of the synapps fallback layouts". A major version bump is recommended for the release that ships this.
+- **BREAKING:** the `synapps` fallback layouts — `synapps::components.layouts.{app,layout,app-bootstrap,sidebar-bootstrap}`, `synapps::layouts.app`, the `nav/` and `partials/` views (the old `breadcrumbs` and `loader` shims included) and the Bootstrap layouts — are gone from the stubs, so new projects no longer get them. `ThemeService::resolveThemeLayout()` now throws a `RuntimeException` ("Run `php artisan synapps:copy-themes`") when neither the active nor the fallback theme has the layout, instead of returning a `synapps::` view; boot tolerates a project that has no theme yet. `synapps:copy-resources --layouts` is removed. See UPGRADE.md → "Removal of the synapps fallback layouts".
 
 ### Changed
 - `synapps:discover` validates every `module.json` first and stops, before touching `composer.json`, when a contract 2 module is invalid or a `requires` constraint is unmet.

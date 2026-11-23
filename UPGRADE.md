@@ -471,7 +471,7 @@ onAlpine(() => {
 });
 ```
 
-Rebuild assets (`npm run build`) after updating JS. (The generic `synapps::components.layouts.*` fallback layouts this note once covered are removed — see "Removal of the synapps fallback layouts" below.)
+Rebuild assets (`npm run build`) after updating JS. (The generic `synapps::components.layouts.*` fallback layouts this note once covered are removed — see "Upgrading to v4.0.0: removal of the synapps fallback layouts" below.)
 
 ### Upgrading to v3.7.0: modal title/footer, field and empty-state components
 
@@ -495,7 +495,7 @@ npm run build
 
 Projects that copied a theme `frontend.blade.php`: replace `route('backend.home.dashboard')` with `backend_route('home.dashboard')` and the `Route::has()` check with `Route::has(backend_route('home.dashboard', nameOnly: true))`.
 
-### Removal of the synapps fallback layouts (breaking)
+### Upgrading to v4.0.0: removal of the synapps fallback layouts (breaking)
 
 The `synapps::components.layouts.*` and `synapps::layouts.app` fallback layouts, their `nav/` and `partials/` views and the Bootstrap layouts are gone from the stubs, and `synapps:copy-resources --layouts` with them. `ThemeService::resolveThemeLayout()` now throws a `RuntimeException` when neither the active nor the fallback theme ships the layout, instead of returning a `synapps::` view. Every page renders through the active theme.
 
@@ -509,7 +509,7 @@ The `synapps::components.layouts.*` and `synapps::layouts.app` fallback layouts,
 
 `synapps:patch layouts` still adds the nav badge / `external` support to legacy nav views if you keep them; it does nothing when they are absent.
 
-### Module contract v2
+### Upgrading to v4.0.0: module contract v2
 
 Modules can opt into a validated manifest, lifecycle hooks and enforced requirements. Nothing breaks if you do nothing: a module without `"contract": 2` still loads and only gets validation warnings. Contract 1 support is removed in the next major.
 
