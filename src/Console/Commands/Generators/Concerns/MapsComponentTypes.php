@@ -50,6 +50,7 @@ trait MapsComponentTypes
             'resource' => 'synapps:make-resource',
             'rule' => 'synapps:make-rule',
             'scope' => 'synapps:make-scope',
+            'synapse-resource' => 'synapps:make-synapse-resource',
             'seeder' => 'synapps:make-seeder',
             'test' => 'synapps:make-test',
             'trait' => 'synapps:make-trait',

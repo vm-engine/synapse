@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace VmEngine\Synapse\Services\Module;
 
+use VmEngine\Synapse\Resources\Resource;
 use VmEngine\Synapse\Services\ModuleGenerator\NamespaceResolver;
 
 /** Validates an authored module.json (never the compiled modules.json). */
@@ -50,6 +51,10 @@ final class ModuleValidator
             $notices[] = ['path' => '/'.$key, 'message' => 'is not declared (describe it in module.schema.json)'];
         }
 
+        [$resourceWarnings, $resourceNotices] = $this->resourceFindings($data);
+        array_push($warnings, ...$resourceWarnings);
+        array_push($notices, ...$resourceNotices);
+
         $legacy = ! array_key_exists('contract', $data);
         if ($legacy) {
             $warnings = array_merge($errors, $warnings, [['path' => '/contract', 'message' => 'legacy contract 1 module — add "contract": 2 (php artisan synapps:module:validate --fix)']]);
@@ -57,6 +62,69 @@ final class ModuleValidator
         }
 
         return new ModuleReport((string) ($data['id'] ?? $fallbackId), $manifestPath, $errors, $warnings, $notices, $legacy);
+    }
+
+    /**
+     * Resource classes that cannot be autoloaded (warning) or that declare no acl (notice).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{0: list<array{path: string, message: string}>, 1: list<array{path: string, message: string}>}
+     */
+    private function resourceFindings(array $data): array
+    {
+        $warnings = [];
+        $notices = [];
+        $classes = is_array($data['resources'] ?? null) ? $data['resources'] : [];
+
+        foreach ($classes as $index => $class) {
+            if (! is_string($class)) {
+                continue;
+            }
+
+            if (! class_exists($class)) {
+                $warnings[] = ['path' => '/resources/'.$index, 'message' => "class {$class} not found (is the module autoloaded?)"];
+
+                continue;
+            }
+
+            if (! is_subclass_of($class, Resource::class)) {
+                continue;
+            }
+
+            $acl = (new $class)->acl();
+
+            if ($acl === null) {
+                $notices[] = ['path' => '/resources/'.$index, 'message' => "{$class} declares no acl() — it is open to everyone who can reach its routes"];
+            } elseif (($problem = $this->resourceAclProblem($acl, $data)) !== null) {
+                $warnings[] = ['path' => '/resources/'.$index, 'message' => "{$class}: {$problem}"];
+            }
+        }
+
+        return [$warnings, $notices];
+    }
+
+    /**
+     * synapps-auth reads permissions from module.json only, so a resource's acl() ("module.feature"
+     * or "module.feature.sub") needs the matching "acl" block, or no role can ever be granted it.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function resourceAclProblem(string $acl, array $data): ?string
+    {
+        $segments = explode('.', $acl);
+        $moduleId = (string) ($data['id'] ?? '');
+
+        if ($segments[0] !== $moduleId || count($segments) < 2 || count($segments) > 3) {
+            return "acl() \"{$acl}\" must start with \"{$moduleId}.\" and be module.feature or module.feature.sub";
+        }
+
+        $block = $data['acl'][$segments[1]] ?? null;
+
+        if (isset($segments[2])) {
+            $block = is_array($block) ? ($block['sub'][$segments[2]] ?? null) : null;
+        }
+
+        return is_array($block) ? null : "acl() \"{$acl}\" has no matching block in module.json \"acl\" (synapps-auth reads permissions from there)";
     }
 
     /**

@@ -110,6 +110,7 @@ class NamespaceResolver
             'job-middleware' => 'src/Jobs/Middleware',
             'observer' => 'src/Observers',
             'resource' => 'src/Http/Resources',
+            'synapse-resource' => 'src/Resources',
             'rule' => 'src/Rules',
             'scope' => 'src/Models/Scopes',
             'trait' => 'src/Traits',
@@ -151,6 +152,7 @@ class NamespaceResolver
             'job-middleware' => 'Jobs\\Middleware',
             'observer' => 'Observers',
             'resource' => 'Http\\Resources',
+            'synapse-resource' => 'Resources',
             'rule' => 'Rules',
             'scope' => 'Models\\Scopes',
             'trait' => 'Traits',
@@ -208,6 +210,7 @@ class NamespaceResolver
             'command' => 'Command',
             'observer' => 'Observer',
             'resource' => 'Resource',
+            'synapse-resource' => 'Resource',
             'rule' => 'Rule',
             'scope' => 'Scope',
         ];

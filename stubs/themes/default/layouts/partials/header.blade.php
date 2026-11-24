@@ -1,5 +1,4 @@
 <header class="header" x-data="{ menuToggle: false }">
-    <x-synauth::impersonation-banner />
     <div class="header-box">
         <div class="inner-header grow">
             <button

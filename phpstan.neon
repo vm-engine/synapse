@@ -24,6 +24,14 @@ parameters:
             identifier: class.notFound
             path: src/Notifications/Notify.php
 
+        # Resource search: the LIKE clause needs ESCAPE '!' (the query builder can't add one), so the
+        # column is spliced in. It is a declared field name quoted by the grammar's wrap(); the
+        # search term itself is a bound parameter.
+        -
+            identifier: argument.type
+            message: '#whereRaw\(\) expects Illuminate\\Contracts\\Database\\Query\\Expression\|literal-string#'
+            path: src/Resources/ResourceQuery.php
+
         # Library traits used only by consuming packages
         -
             identifier: trait.unused

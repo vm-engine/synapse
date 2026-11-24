@@ -42,6 +42,7 @@ use VmEngine\Synapse\Console\Commands\Generators\MakeResourceCommand;
 use VmEngine\Synapse\Console\Commands\Generators\MakeRuleCommand;
 use VmEngine\Synapse\Console\Commands\Generators\MakeScopeCommand;
 use VmEngine\Synapse\Console\Commands\Generators\MakeSeederCommand;
+use VmEngine\Synapse\Console\Commands\Generators\MakeSynapseResourceCommand;
 use VmEngine\Synapse\Console\Commands\Generators\MakeTestCommand;
 use VmEngine\Synapse\Console\Commands\Generators\MakeTraitCommand;
 use VmEngine\Synapse\Console\Commands\Generators\MakeViewCommand;
@@ -71,12 +72,17 @@ use VmEngine\Synapse\Console\Commands\SynapseExcelCleanup;
 use VmEngine\Synapse\Console\Commands\SynapsePatchComposer;
 use VmEngine\Synapse\Console\Commands\SynapseRestoreComposer;
 use VmEngine\Synapse\Console\Commands\SynotifSetup;
+use VmEngine\Synapse\Contracts\ResourceAuthorizer;
 use VmEngine\Synapse\Finder\SynapseFinder;
 use VmEngine\Synapse\Http\Middlewares\IpFilter;
 use VmEngine\Synapse\Http\Middlewares\LogApiRequest;
 use VmEngine\Synapse\Http\Middlewares\NoCacheHeaders;
 use VmEngine\Synapse\Http\Middlewares\SecureHeaders;
 use VmEngine\Synapse\Nav\NavBadgeRepository;
+use VmEngine\Synapse\Resources\FailClosedResourceAuthorizer;
+use VmEngine\Synapse\Resources\InvalidResourceException;
+use VmEngine\Synapse\Resources\ResourceConfigMerger;
+use VmEngine\Synapse\Resources\ResourceRegistry;
 use VmEngine\Synapse\Services\DbConfig;
 use VmEngine\Synapse\Services\DbLang;
 use VmEngine\Synapse\Services\Module\ModuleRequirements;
@@ -173,6 +179,7 @@ class SynapseServiceProvider extends ServiceProvider
                 MakeResourceCommand::class,
                 MakeRuleCommand::class,
                 MakeScopeCommand::class,
+                MakeSynapseResourceCommand::class,
                 MakeTraitCommand::class,
                 MakeViewCommand::class,
                 // Unified Make Command
@@ -219,6 +226,27 @@ class SynapseServiceProvider extends ServiceProvider
         bcscale(8);
 
         $this->logUnmetModuleRequirements();
+        $this->bootResources();
+    }
+
+    /**
+     * Merge every resource's nav and search entry into config once all providers have booted.
+     * A broken resource declaration fails a web request loudly, but only logs in the console so
+     * artisan (synapps:module:validate, synapps:config) stays usable to fix it.
+     */
+    public function bootResources(): void
+    {
+        $this->app->booted(function () {
+            try {
+                (new ResourceConfigMerger)->merge($this->app->make(ResourceRegistry::class));
+            } catch (InvalidResourceException $exception) {
+                if (! $this->app->runningInConsole()) {
+                    throw $exception;
+                }
+
+                Log::warning('[synapse] '.$exception->getMessage());
+            }
+        });
     }
 
     /** One warning per unmet module requirement; never throws, so a version check cannot take a site down. */
@@ -254,6 +282,16 @@ class SynapseServiceProvider extends ServiceProvider
         $this->app->singleton('synsearchable', function ($app) {
             return new SynSearchable;
         });
+        // Lazy: filled from module.json "resources" on first use, so routes files and components
+        // see every resource whatever order the providers boot in.
+        $this->app->singleton(ResourceRegistry::class, function () {
+            $registry = new ResourceRegistry;
+            $registry->loadFromConfig((array) config('synapps.modules', []));
+
+            return $registry;
+        });
+        // An auth package binds the real check; until then a resource with an acl is denied.
+        $this->app->bindIf(ResourceAuthorizer::class, FailClosedResourceAuthorizer::class);
         $this->app->singleton('dbconf', function ($app) {
             return new DbConfig;
         });

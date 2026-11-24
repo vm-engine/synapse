@@ -32,6 +32,10 @@
         },
         "nav": { "type": "object" },
         "acl": { "type": "object" },
-        "searchables": { "type": "object" }
+        "searchables": { "type": "object" },
+        "resources": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_\\\\]*$" }
+        }
     }
 }

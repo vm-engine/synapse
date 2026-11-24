@@ -332,6 +332,17 @@ test('default stub ships the restyled Livewire pagination views', function (stri
     expect(dirname(__DIR__, 3)."/stubs/views/vendor/livewire/{$view}.blade.php")->toBeFile();
 })->with(['tailwind', 'simple-tailwind', 'bootstrap', 'simple-bootstrap']);
 
+test('default app layout renders the impersonation banner above the fixed-height header', function () {
+    $themePath = dirname(__DIR__, 3).'/stubs/themes/default/layouts';
+    $layout = File::get($themePath.'/app.blade.php');
+
+    // Inside .header (h-18, .header-box h-full) the banner pushed the header contents out of the
+    // sticky bar, so it lives in .main-container right before the header partial.
+    expect(File::get($themePath.'/partials/header.blade.php'))->not->toContain('impersonation-banner')
+        ->and($layout)->toContain('<x-dynamic-component component="synauth::impersonation-banner" />')
+        ->and(strpos($layout, 'synauth::impersonation-banner'))->toBeLessThan(strpos($layout, "@include('theme::partials.header')"));
+});
+
 test('stubs render the impersonation banner as a component, not by including its view', function () {
     foreach (File::allFiles(dirname(__DIR__, 3).'/stubs') as $file) {
         if (! str_ends_with($file->getFilename(), '.blade.php')) {

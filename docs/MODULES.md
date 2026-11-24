@@ -158,6 +158,7 @@ The `module.json` file is required for all modules and defines module metadata a
 | `contract`      | int    | ✅ (v2)  | Contract version; `2` enables strict validation |
 | `requires`      | object | ❌       | Module / core version constraints, e.g. `{"fm": "^2.0", "synapse": "^4.0"}` |
 | `lifecycle`     | string | ❌       | Class implementing `ModuleLifecycle` (install / upgrade / uninstall hooks) |
+| `resources`     | array  | ❌       | `Resource` classes (declared CRUD screens) — see [RESOURCES.md](RESOURCES.md) |
 
 ## Module contract v2
 

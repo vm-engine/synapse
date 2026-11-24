@@ -462,6 +462,7 @@ class ModuleGeneratorService
             'job-middleware' => 'job-middleware/job-middleware',
             'observer' => 'observer/observer',
             'resource' => $options['collection'] ?? false ? 'resource/resource-collection' : 'resource/resource',
+            'synapse-resource' => 'synapse-resource/synapse-resource',
             'rule' => 'rule/rule',
             'scope' => 'scope/scope',
             'trait' => 'trait/trait',

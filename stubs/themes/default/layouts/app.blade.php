@@ -42,6 +42,11 @@
         @include('theme::partials.sidebar')
         <div class="main-container">
             @include('theme::partials.overlay')
+            {{-- Above the header, not inside it: .header has a fixed height, so a banner in it pushes the header contents out of the bar. --}}
+            @if (\Illuminate\Support\Facades\View::exists('synauth::components.impersonation-banner'))
+                {{-- Resolved at runtime: a literal <x-synauth::…> tag is compiled even when synapps-auth is absent. --}}
+                <x-dynamic-component component="synauth::impersonation-banner" />
+            @endif
             @include('theme::partials.header')
 
             <main>

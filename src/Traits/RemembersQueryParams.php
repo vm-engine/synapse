@@ -206,23 +206,24 @@ trait RemembersQueryParams
      */
     protected function resolveCurrentUrlParams(array $params): array
     {
-        $queryString = request()->server('QUERY_STRING', '');
+        $queryString = request()->server('QUERY_STRING');
+        $queryString = is_string($queryString) ? $queryString : '';
 
-        if ($queryString === '' || $queryString === null) {
-            $referer = request()->header('Referer', '');
-            $parsed = is_string($referer) ? parse_url($referer) : [];
-            $queryString = $parsed['query'] ?? '';
+        if ($queryString === '') {
+            $referer = request()->header('Referer');
+            $url = is_string($referer) ? parse_url($referer) : false;
+            $queryString = is_array($url) ? ($url['query'] ?? '') : '';
         }
 
         if ($queryString === '') {
             return [];
         }
 
-        parse_str($queryString, $parsed);
+        parse_str($queryString, $query);
 
         $found = [];
         foreach ($params as $param) {
-            if (array_key_exists($this->queryStringName($param), $parsed)) {
+            if (array_key_exists($this->queryStringName($param), $query)) {
                 $found[] = $param;
             }
         }

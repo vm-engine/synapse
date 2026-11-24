@@ -38,7 +38,7 @@ Package guidance for **vm-engine/synapse** - Laravel modular architecture system
 | `synapps:copy-stubs` | Copy stub modules into synapps/modules | When you need example module code | Yes | No |
 | `synapps:copy-resources` | Re-copy stub CSS/JS/assets | Refreshing stub resources after an upgrade | Yes | No |
 | `synapps:copy-themes` | Copy stub themes | Refreshing bundled themes | Yes | No |
-| `synapps:make` | Create a module component (`object module name`, e.g. `livewire`, `--mfc/--sfc/--class`) | Building out a module | Yes | No |
+| `synapps:make` | Create a module component (`object module name`, e.g. `livewire`, `--mfc/--sfc/--class`; `synapse-resource` = a Resource declaration, `resource` = a Laravel API resource) | Building out a module | Yes | No |
 | `synapps:make-theme` | Create new theme from template | Custom themes | Yes | No |
 | `synapps:module:validate` | Validate `module.json` against the contract (`--fix` adds `"contract": 2`, drops `is_package`) | After editing a module.json | Yes | Gate in `synapps:discover` |
 | `synapps:module:upgrade` | Run module install/upgrade hooks and record installed versions (`--pretend`, `--adopt`) | After `migrate` on deploy | Yes | No |
@@ -733,6 +733,21 @@ $breadcrumbs = Breadcrumbs::make('Home', '/')
 **Number:**
 - `is_decimal($value)` - Check if has decimals
 - `clean_number_format($value, $precision, $decimal, $thousand)` - Format number
+
+---
+
+## Resources (declared CRUD screens)
+
+A `VmEngine\Synapse\Resources\Resource` subclass declares a model's CRUD screen once (`model()`, `module()`, `fields()`, `filters()`, `acl()`, hooks `query/beforeSave/afterSave/canDelete/rowActions`). The class-based `Livewire\ResourceList` / `Livewire\ResourceForm` render it at runtime.
+
+- Register: list the class in `module.json` `"resources"`, then call `ResourceRoutes::register('<module>')` in `routes/web.backend.php`. That gives the routes `{key}.index|create|edit`, which inherit the backend group's prefix.
+- `ResourceRegistry` (singleton, filled lazily from `config('synapps.modules.*.resources')`) validates each declaration: an Eloquent model that uses `WithDeleteToken`, unique fields, and relation methods of the right kind.
+- `ResourceConfigMerger` (booted callback) adds only the nav entry, without overriding `module.json`. An open resource gets no `acl` key, because `can_access('')` is false even for a dev. Global search needs no entry of its own: `SearchableImporter` already indexes every nav item, so a `searchables` entry would duplicate it. ACL is **not** merged: synapps-auth reads `module.json`, so the module declares the `acl` block and `synapps:module:validate` warns when it's missing.
+- `ResourceList` / `ResourceForm` call `synav()->setActiveMenu('{module}.{key}')` in `mount()`.
+- `ResourceAuthorizer` contract; the default `FailClosedResourceAuthorizer` denies any resource with an `acl()` until an auth package binds one.
+- Tests: `Resources\Testing\TestsResource::assertResourceBehaves()`. The package suite uses fixtures in `tests/Support/Resources` plus the `registerSynapseComponents()` / `authorizeResources()` helpers from `tests/Pest.php`.
+
+See [docs/RESOURCES.md](docs/RESOURCES.md).
 
 ---
 

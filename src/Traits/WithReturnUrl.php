@@ -14,6 +14,7 @@ trait WithReturnUrl
     #[Url(as: 'back')]
     public string $backUrl = '';
 
+    /** @param  array<array-key, mixed>  $parameters  route parameters for the fallback route */
     protected function redirectBack(string $defaultRoute, array $parameters = []): void
     {
         if ($this->backUrl && $this->isSafeReturnUrl($this->backUrl)) {
