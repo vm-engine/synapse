@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-11-24
+
+### Added
+- **Resources: declared CRUD screens.** Declare a model's screen once as a `VmEngine\Synapse\Resources\Resource` class (fluent `Field` / `Filter` API: text, textarea, number, select, date, toggle, `belongsTo`, `tags`, read-only `hasMany`). The class-based `ResourceList` and `ResourceForm` Livewire components render the list (search, filters, sort, pagination, single and bulk delete by delete token) and the create/edit page. List a module's resources in the new optional `module.json` `"resources"` key and call `ResourceRoutes::register('<module>')` from `routes/web.backend.php`. Each resource's backend menu entry is merged into config at boot without overriding `module.json`, and global search indexes it like any menu item. The pages mark their menu entry active. A resource's `query()` hook scopes everything that reads its records: the list, the edit page (404 outside the scope), single and bulk delete, and the relation options and `exists` validation of resources that point at its model. Permissions go through the new `ResourceAuthorizer` contract, which fails closed for a resource with an `acl()` until an auth package binds it. `synapps:module:validate` warns about an unloadable resource class or a resource `acl()` without a matching `module.json` `acl` block. Also new: `synapps:make synapse-resource <module> <Model>` and the `Resources\Testing\TestsResource` test helper. Fully additive: modules without `"resources"` are unchanged. See [docs/RESOURCES.md](docs/RESOURCES.md).
+
+### Fixed
+- Default theme: the impersonation banner sat inside the fixed-height `.header` and pushed the header contents out of the sticky bar. `layouts/app.blade.php` now renders it just above the header, as `<x-dynamic-component component="synauth::impersonation-banner" />` guarded by `View::exists()`, the same pattern as the frontend layout. The header partial no longer contains it. Existing projects can copy `stubs/themes/default/layouts/app.blade.php` and `layouts/partials/header.blade.php`, or run `php artisan synapps:copy-themes default --force`, which wipes local theme edits.
+- `RemembersQueryParams` reads the query string and the `Referer` header defensively, and `WithReturnUrl::redirectBack()` documents its parameter types. These are type fixes PHPStan found once a package class used the traits; behaviour is unchanged.
+
+### Changed
+- Indonesian (`lang/id.json`) strings for the resource screens: list, form, confirm dialogs and toasts.
+- Package tooling: `pint.json` keeps Laravel's preset but leaves the PHPDoc type-casing "meta" group alone, because that group lower-cased the class name `Resource` in docblocks to PHP's `resource` pseudo-type. One path-scoped `phpstan.neon` exception covers the resource search's escaped `LIKE` clause: the column is a declared field name quoted by the grammar, and the term is bound.
+
 ## [4.0.0] - 2026-11-23
 
 > **Major release — read [UPGRADE.md](UPGRADE.md) first.** Breaking: the `synapps` fallback layouts are gone and `ThemeService::resolveThemeLayout()` now throws when no theme ships the layout (run `php artisan synapps:copy-themes`); `synapps:copy-resources --layouts` is removed. Projects keep working on their current theme and views until they upgrade; `php artisan synapps:upgrade-audit` (rules H–J) lists what needs attention. Modules without `"contract": 2` still load but are deprecated.
