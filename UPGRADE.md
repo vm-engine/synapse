@@ -520,6 +520,16 @@ Modules can opt into a validated manifest, lifecycle hooks and enforced requirem
 
 `php artisan synapps:discover` now stops on an invalid contract 2 module or an unmet `requires` constraint.
 
+### Typed settings and tenant-aware dbconf()
+
+Nothing changes until you opt in.
+
+1. **Run `php artisan migrate`.** It adds `configs.tenant_id`: existing rows become central (`0`), and the unique index becomes `(group, key, tenant_id)`. Until the migration runs, `dbconf()` keeps working exactly as before.
+2. **With synapps-tenancy:** once tenancy binds `VmEngine\Synapse\Contracts\ConfigTenant`, `dbconf()` reads and writes per tenant inside a tenant context, falling back to the central value.
+   - Write with `central: true` anything that must stay global.
+   - If your project has its own copy of the settings stub's Configuration page (`synapps/modules/settings/.../configuration-list.php`), add `->where('tenant_id', 0)` to its `Config::query()` and to the `findOrFail()` in `updateConfig()`, so it lists and edits central rows only.
+3. **Optional:** move hand-built settings pages to `Settings` classes. See [docs/SETTINGS.md](docs/SETTINGS.md). Using the same `dbconf()` keys means no data migration.
+
 ## Deprecation Warnings
 
 Synapse uses Laravel's logging system to warn about deprecated features:

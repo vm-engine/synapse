@@ -44,9 +44,10 @@ Livewire.hook("component.init", ({ component }) => {
 });
 
 // <x-synapse-adv-select>
+// adv-select:start
 Alpine.data('synapseAdvSelect', (preload, multiple, searchMethod, loadMethod, wireModel, labelField,
     valueField,
-    staticOptions, minSearchLength, isLive, allowCreate, autoLoad, disabled) => ({
+    staticOptions, minSearchLength, isLive, allowCreate, autoLoad, disabled, emptyValue = null) => ({
     search: '',
     results: [],
     selected: preload,
@@ -64,6 +65,7 @@ Alpine.data('synapseAdvSelect', (preload, multiple, searchMethod, loadMethod, wi
     allowCreate,
     autoLoad,
     disabled,
+    emptyValue,
 
     async init() {
         if (this.autoLoad && this.selected.length === 0) {
@@ -73,6 +75,10 @@ Alpine.data('synapseAdvSelect', (preload, multiple, searchMethod, loadMethod, wi
         if (this.selected && this.selected.length > 0) {
             this.syncWithWire();
         }
+
+        // wire:ignore keeps Livewire from morphing the box, so follow the model
+        // ourselves: a server-side reset or change re-resolves the selection.
+        this.$wire?.$watch(this.wireModel, (value) => this.followWire(value));
 
         Livewire.interceptMessage(({
             onSuccess
@@ -140,49 +146,68 @@ Alpine.data('synapseAdvSelect', (preload, multiple, searchMethod, loadMethod, wi
         if (!this.$wire) return;
 
         try {
-            const currentValue = this.$wire.get(this.wireModel);
-
-            if (currentValue === null || currentValue === undefined || (Array
-                    .isArray(
-                        currentValue) && currentValue.length === 0)) {
-                return;
-            }
-
-            const values = Array.isArray(currentValue) ? currentValue : [
-                currentValue
-            ];
-
-            const foundInStatic = [];
-            for (const val of values) {
-                const found = this.staticOptions.find(o => o[this.valueField] ==
-                    val);
-                if (found) {
-                    foundInStatic.push(found);
-                }
-            }
-
-            if (foundInStatic.length === values.length) {
-                this.selected = foundInStatic;
-                return;
-            }
-
-            if (this.loadMethod && this.$wire?.call) {
-                const loaded = await this.$wire.call(this.loadMethod, this
-                    .multiple ? values :
-                    values[0]);
-
-                if (loaded) {
-                    this.selected = Array.isArray(loaded) ? loaded : [loaded];
-                    return;
-                }
-            }
-
-            this.selected = values.map(val => ({
-                [this.valueField]: val,
-                [this.labelField]: val
-            }));
+            this.selected = await this.resolveSelection(this.$wire.get(this.wireModel));
         } catch (e) {
             console.error('Error loading initial values:', e);
+        }
+    },
+
+    /**
+     * The options a model value stands for: from the static options or the current
+     * selection, else via loadMethod, else the raw value as its own label.
+     * null, [] and '' select nothing, unless an option carries '' itself (an "All"
+     * filter option). Values compare as strings, so '' never matches a 0 option.
+     */
+    async resolveSelection(value) {
+        const known = [...this.staticOptions, ...this.selected];
+        const find = (val) => known.find(o => String(o[this.valueField]) === String(val));
+        const values = (Array.isArray(value) ? value : [value])
+            .filter(val => val !== null && val !== undefined && (val !== '' || find(val)));
+
+        if (values.length === 0) return [];
+
+        const found = values.map(find);
+
+        if (found.every(Boolean)) return found;
+
+        if (this.loadMethod && this.$wire?.call) {
+            const loaded = await this.$wire.call(this.loadMethod, this.multiple ? values : values[0]);
+
+            if (loaded) return Array.isArray(loaded) ? loaded : [loaded];
+        }
+
+        return values.map((val, i) => found[i] ?? {
+            [this.valueField]: val,
+            [this.labelField]: val
+        });
+    },
+
+    /** The model value as comparable strings ([] for nothing selected). */
+    valueKey(value) {
+        const values = Array.isArray(value) ? value : (value === null || value === undefined ? [] : [value]);
+        return JSON.stringify(values.map(String));
+    },
+
+    /**
+     * Mirror a model value set outside this box (a server reset, another field's
+     * action) without syncing it back. Our own syncWithWire() lands here too and
+     * already matches. A load that a newer model value overtook is dropped.
+     */
+    async followWire(value) {
+        const key = this.valueKey(value);
+
+        if (key === this.valueKey(this.selected.map(i => i[this.valueField]))) return;
+
+        try {
+            const selected = await this.resolveSelection(value);
+
+            if (key !== this.valueKey(this.$wire.get(this.wireModel))) return;
+
+            this.selected = selected;
+            // The box now shows a model value, so a later clear must reach the server.
+            if (selected.length > 0) this._initialized = true;
+        } catch (e) {
+            console.error('Error following wire value:', e);
         }
     },
 
@@ -219,7 +244,7 @@ Alpine.data('synapseAdvSelect', (preload, multiple, searchMethod, loadMethod, wi
             o[this.labelField].toLowerCase().includes(query)
         );
 
-        if (this.searchMethod && query.length > this.minSearchLength && this.$wire
+        if (this.searchMethod && query.length >= this.minSearchLength && this.$wire
             ?.call) {
             try {
                 const res = await this.$wire.call(this.searchMethod, this.search);
@@ -319,10 +344,11 @@ Alpine.data('synapseAdvSelect', (preload, multiple, searchMethod, loadMethod, wi
         }
 
         this.$wire.set(this.wireModel, this.multiple ? ids : (ids.length > 0 ? ids[0] :
-                null), this
+                this.emptyValue), this
             .isLive);
     },
 }));
+// adv-select:end
 
 // <x-synapse-confirm-dialog>
 Alpine.data('synapseConfirmDialog', (defaults) => ({

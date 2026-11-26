@@ -57,6 +57,7 @@
                     name="{{ $name }}"
                     type="checkbox"
                     x-model="active"
+                    {{ $attributes->only(['aria-describedby']) }}
                 />
                 <div
                     class="syn-toggler-track"
@@ -75,4 +76,3 @@
         </label>
     </div>
 @endif
-

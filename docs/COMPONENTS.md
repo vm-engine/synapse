@@ -1111,10 +1111,25 @@ Supports:
 | `valueField` | `string` | `'value'` | The field name used for option values. |
 | `preload` | `array` | `[]` | Preselected options (for edit forms). |
 | `options` | `array` | `[]` | Static options for client-side use. |
-| `minSearchLength` | `int` | `2` | Minimum characters before triggering remote search. |
+| `minSearchLength` | `int` | `2` | Remote search starts once the query has this many characters (since 4.2.0; before, one more was needed). |
 | `live` | `bool` | `false` | If `true`, updates Livewire instantly as user selects. |
 | `allowCreate` | `bool` | `false` | If `true`, allows creating new options by pressing Enter. |
 | `autoLoad` | `bool` | `true` | If `true`, auto-loads selected values from wireModel on init. |
+| `disabled` | `bool` | `false` | Makes the select non-interactive and dims it. |
+| `emptyValue` | `string\|null` | `null` | What a cleared single select sends. See [Empty values](#empty-values). |
+
+### Empty values
+
+- **Reading:** a model value of `''`, `null` or `[]` selects nothing and shows the placeholder, unless an option's value is `''` itself (an "All" filter option), which then shows as selected.
+- **Clearing:** a cleared single select sends `null` by default. Livewire *unsets* a non-nullable property set to `null`, so `public string $payment = ''` fails on its next read. Bind such a property with `empty-value=""`, or make it nullable (`public ?string $payment = null`). A multiple select sends `[]`.
+
+```blade
+<x-synapse-adv-select wire-model="form.payment" empty-value="" :options="$paymentMethods" />
+```
+
+### Following the model
+
+The box is `wire:ignore`, but it watches its model: when a server action changes or resets the property (`$this->reset('payment')`, a form reset after save), the box re-resolves the selection from the options, the current selection or `loadMethod`, and never sends that value back. The global `reset-tag-input` browser event still clears every adv-select on the page.
 
 ### Keyboard and labelling
 

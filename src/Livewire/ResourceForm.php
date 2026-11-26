@@ -129,7 +129,7 @@ class ResourceForm extends Component
         if ($field->type === 'select') {
             $options = [];
 
-            foreach ($field->options as $value => $label) {
+            foreach ($field->options() as $value => $label) {
                 $options[] = ['value' => (string) $value, 'label' => $label];
             }
 
@@ -204,7 +204,7 @@ class ResourceForm extends Component
             'number' => ['numeric'],
             'date' => ['date'],
             'toggle' => ['boolean'],
-            'select' => [Rule::in(array_map('strval', array_keys($field->options)))],
+            'select' => [Rule::in(array_map('strval', array_keys($field->options())))],
             default => [],
         };
     }

@@ -6,6 +6,7 @@ use Illuminate\Support\Str;
 use VmEngine\Synapse\Services\SyNav;
 use VmEngine\Synapse\Services\SynSearchable;
 use VmEngine\Synapse\Services\ThemeService;
+use VmEngine\Synapse\Settings\SettingsRegistry;
 
 defined('DS') or define('DS', DIRECTORY_SEPARATOR);
 
@@ -105,8 +106,10 @@ if (! function_exists('dbconf')) {
      *                                                     Associative Array to set config ['group.key' => 'value']
      * @param  mixed  $default  Default value
      * @param  bool  $force  Force get from database directly
+     * @param  bool  $central  true: always the central (global) value; false (default): the active
+     *                         tenant's value first, when a ConfigTenant binding (synapps-tenancy) answers one
      */
-    function dbconf(string|array $configString, $default = null, $force = false): mixed
+    function dbconf(string|array $configString, $default = null, $force = false, bool $central = false): mixed
     {
         $config = app('dbconf');
         if (is_string($configString)) {
@@ -121,7 +124,7 @@ if (! function_exists('dbconf')) {
 
             [$group, $key] = explode('.', $configString, 2);
 
-            return $config->get($group, $key, $default, $force);
+            return $config->get($group, $key, $default, $force, $central);
         } else {
             $result = null;
             foreach ($configString as $configKey => $value) {
@@ -132,11 +135,30 @@ if (! function_exists('dbconf')) {
                 }
 
                 [$group, $key] = explode('.', $configKeyStr, 2);
-                $result = $config->set($group, $key, $value);
+                $result = $config->set($group, $key, $value, central: $central);
             }
 
             return $result;
         }
+    }
+}
+
+if (! function_exists('setting')) {
+    /**
+     * A typed setting declared by a module's Settings class (module.json "settings"): the active
+     * tenant's value, else the central one, else the field default.
+     */
+    function setting(string $key, bool $central = false): mixed
+    {
+        return app(SettingsRegistry::class)->value($key, $central);
+    }
+}
+
+if (! function_exists('feature')) {
+    /** Whether a feature flag declared in a module's Settings::features() is on (tenant-aware). */
+    function feature(string $key, bool $central = false): bool
+    {
+        return app(SettingsRegistry::class)->enabled($key, $central);
     }
 }
 

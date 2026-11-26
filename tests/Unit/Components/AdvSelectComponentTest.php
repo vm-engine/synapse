@@ -192,3 +192,9 @@ it('indents dropdown options by their depth while showing the bare label', funct
     expect($html)->toMatch('/class="adv-select-option"[^>]*:style="optionIndent\(item\)"/')
         ->toContain('x-text="selected[0][labelField]"');
 });
+
+// A cleared single select sends empty-value; null (the default) unsets a non-nullable string property.
+it('passes empty-value to x-data as the last argument, null by default', function () {
+    expect(advSelectHtml('<x-synapse-adv-select wire-model="payment" />'))->toContain(', false, null)"')
+        ->and(advSelectHtml('<x-synapse-adv-select wire-model="payment" empty-value="" />'))->toContain(', false, &quot;&quot;)"');
+});

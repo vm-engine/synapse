@@ -111,7 +111,7 @@ The key (URL slug and route-name segment) comes from the class name: `ProductRes
 | `Field::text($name)` | text field | value | `string` |
 | `Field::textarea($name)` | textarea (hidden on the list) | value | `string` |
 | `Field::number($name)` | number field | value | `numeric` |
-| `Field::select($name, [value => label])` | adv-select | option label | `in:` the option values |
+| `Field::select($name, [value => label])` (or a closure returning them, run only when needed, once per request) | adv-select | option label | `in:` the option values |
 | `Field::date($name)` | synapse datepicker | `Y-m-d` | `date` |
 | `Field::toggle($name)` | toggler | Yes / No | `boolean` |
 | `Field::belongsTo($relation, $labelColumn = 'name')` | adv-select of related rows | related label | `exists:` the related table |
@@ -120,7 +120,7 @@ The key (URL slug and route-name segment) comes from the class name: `ProductRes
 
 For relation fields the name is the relation method on the model; the registry checks that it exists and is the right kind (`BelongsTo`, `BelongsToMany`, `HasMany`).
 
-Modifiers: `label()`, `required()`, `sortable()`, `searchable()`, `rules([...])` (added after the type rule), `hideOnList()`, `hideOnForm()`, `default($value)`, `optionLimit($n)`, `cellView($view)`, `inputView($view)`.
+Modifiers: `label()`, `description($text)` (muted help text under the input), `required()`, `sortable()`, `searchable()`, `rules([...])` (added after the type rule), `hideOnList()`, `hideOnForm()`, `default($value)`, `optionLimit($n)`, `cellView($view)`, `inputView($view)`.
 
 Only declared form fields are validated and written. Anything else the browser sends in `data` is ignored. On create, an empty optional value is left out, so the database default applies.
 

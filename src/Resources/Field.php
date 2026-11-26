@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace VmEngine\Synapse\Resources;
 
+use Closure;
 use Illuminate\Support\Str;
 
 /**
@@ -35,8 +36,14 @@ final class Field
 
     public ?string $inputView = null;
 
-    /** @var array<string, string> value => label (select only) */
+    /** Helper text shown, muted, under the input (x-synapse-field's hint). */
+    public ?string $description = null;
+
+    /** @var array<array-key, string> value => label (select only); read it through options() */
     public array $options = [];
+
+    /** @var (Closure(): array<array-key, string>)|null */
+    private ?Closure $optionsResolver = null;
 
     public string $labelColumn = 'name';
 
@@ -64,11 +71,19 @@ final class Field
         return new self('number', $name);
     }
 
-    /** @param  array<string, string>  $options  value => label */
-    public static function select(string $name, array $options): self
+    /**
+     * @param  array<array-key, string>|(Closure(): array<array-key, string>)  $options  value => label; a closure
+     *                                                                                   runs only when the options are needed (rendering, validation), once per request
+     */
+    public static function select(string $name, array|Closure $options): self
     {
         $field = new self('select', $name);
-        $field->options = $options;
+
+        if ($options instanceof Closure) {
+            $field->optionsResolver = $options;
+        } else {
+            $field->options = $options;
+        }
 
         return $field;
     }
@@ -109,6 +124,13 @@ final class Field
     public function label(string $label): self
     {
         $this->label = $label;
+
+        return $this;
+    }
+
+    public function description(string $text): self
+    {
+        $this->description = $text;
 
         return $this;
     }
@@ -184,6 +206,20 @@ final class Field
         $this->inputView = $view;
 
         return $this;
+    }
+
+    /** @return array<array-key, string> value => label, running options given as a closure (once per request) */
+    public function options(): array
+    {
+        $resolver = $this->optionsResolver;
+
+        return $resolver === null ? $this->options : once(fn (): array => $resolver());
+    }
+
+    /** A select declared with an empty option list; a closure counts as having options until it runs. */
+    public function lacksOptions(): bool
+    {
+        return $this->type === 'select' && $this->optionsResolver === null && $this->options === [];
     }
 
     public function isRelation(): bool

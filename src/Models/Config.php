@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
+ * @property int $tenant_id 0 = central (global), else the tenant this value belongs to
  * @property string $group
  * @property string $key
  * @property string|null $value
@@ -21,9 +22,16 @@ use Illuminate\Database\Eloquent\Model;
 class Config extends Model
 {
     protected $fillable = [
+        'tenant_id',
         'group',
         'key',
         'value',
         'label',
     ];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['tenant_id' => 'integer'];
+    }
 }

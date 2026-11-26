@@ -30,7 +30,7 @@ new class extends Component
 
     public function updateConfig(int $id, string $value): void
     {
-        $config = Config::findOrFail($id);
+        $config = Config::query()->where('tenant_id', 0)->findOrFail($id);
         $config->value = $value;
         $config->save();
 
@@ -70,9 +70,10 @@ new class extends Component
         );
     }
 
+    /** Central (tenant_id 0) rows only: tenant values belong to each tenant's own settings pages. */
     protected function buildQuery()
     {
-        $query = Config::query();
+        $query = Config::query()->where('tenant_id', 0);
 
         if ($this->search) {
             $query->where(function ($q) {

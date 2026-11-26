@@ -8,6 +8,7 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -72,6 +73,7 @@ use VmEngine\Synapse\Console\Commands\SynapseExcelCleanup;
 use VmEngine\Synapse\Console\Commands\SynapsePatchComposer;
 use VmEngine\Synapse\Console\Commands\SynapseRestoreComposer;
 use VmEngine\Synapse\Console\Commands\SynotifSetup;
+use VmEngine\Synapse\Contracts\ConfigTenant;
 use VmEngine\Synapse\Contracts\ResourceAuthorizer;
 use VmEngine\Synapse\Finder\SynapseFinder;
 use VmEngine\Synapse\Http\Middlewares\IpFilter;
@@ -86,9 +88,13 @@ use VmEngine\Synapse\Resources\ResourceRegistry;
 use VmEngine\Synapse\Services\DbConfig;
 use VmEngine\Synapse\Services\DbLang;
 use VmEngine\Synapse\Services\Module\ModuleRequirements;
+use VmEngine\Synapse\Services\NoConfigTenant;
 use VmEngine\Synapse\Services\SynapseUtils;
 use VmEngine\Synapse\Services\SyNav;
 use VmEngine\Synapse\Services\SynSearchable;
+use VmEngine\Synapse\Settings\InvalidSettingsException;
+use VmEngine\Synapse\Settings\SettingsConfigMerger;
+use VmEngine\Synapse\Settings\SettingsRegistry;
 
 /**
  * @SuppressWarnings PHPMD.StaticAccess
@@ -227,6 +233,29 @@ class SynapseServiceProvider extends ServiceProvider
 
         $this->logUnmetModuleRequirements();
         $this->bootResources();
+        $this->bootSettings();
+    }
+
+    /**
+     * `@feature('module.key.flag') … @endfeature`, and each module's Settings nav entry once all
+     * providers have booted. Like resources, a broken declaration fails a web request loudly but only
+     * logs in the console, so artisan stays usable to fix it.
+     */
+    public function bootSettings(): void
+    {
+        Blade::if('feature', fn (string $key): bool => $this->app->make(SettingsRegistry::class)->enabled($key));
+
+        $this->app->booted(function () {
+            try {
+                (new SettingsConfigMerger)->merge($this->app->make(SettingsRegistry::class));
+            } catch (InvalidSettingsException $exception) {
+                if (! $this->app->runningInConsole()) {
+                    throw $exception;
+                }
+
+                Log::warning('[synapse] '.$exception->getMessage());
+            }
+        });
     }
 
     /**
@@ -290,8 +319,17 @@ class SynapseServiceProvider extends ServiceProvider
 
             return $registry;
         });
+        // Lazy, like the resource registry: filled from module.json "settings" on first use.
+        $this->app->singleton(SettingsRegistry::class, function () {
+            $registry = new SettingsRegistry;
+            $registry->loadFromConfig((array) config('synapps.modules', []));
+
+            return $registry;
+        });
         // An auth package binds the real check; until then a resource with an acl is denied.
         $this->app->bindIf(ResourceAuthorizer::class, FailClosedResourceAuthorizer::class);
+        // synapps-tenancy binds the active tenant; until then every dbconf() value is central.
+        $this->app->bindIf(ConfigTenant::class, NoConfigTenant::class);
         $this->app->singleton('dbconf', function ($app) {
             return new DbConfig;
         });

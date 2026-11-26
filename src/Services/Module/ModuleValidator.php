@@ -6,6 +6,9 @@ namespace VmEngine\Synapse\Services\Module;
 
 use VmEngine\Synapse\Resources\Resource;
 use VmEngine\Synapse\Services\ModuleGenerator\NamespaceResolver;
+use VmEngine\Synapse\Settings\InvalidSettingsException;
+use VmEngine\Synapse\Settings\Settings;
+use VmEngine\Synapse\Settings\SettingsRegistry;
 
 /** Validates an authored module.json (never the compiled modules.json). */
 final class ModuleValidator
@@ -54,6 +57,7 @@ final class ModuleValidator
         [$resourceWarnings, $resourceNotices] = $this->resourceFindings($data);
         array_push($warnings, ...$resourceWarnings);
         array_push($notices, ...$resourceNotices);
+        array_push($warnings, ...$this->settingsFindings($data));
 
         $legacy = ! array_key_exists('contract', $data);
         if ($legacy) {
@@ -101,6 +105,50 @@ final class ModuleValidator
         }
 
         return [$warnings, $notices];
+    }
+
+    /**
+     * Settings classes that cannot be loaded, are invalid or belong to another module, and a missing
+     * "settings" acl block: the settings page checks "{module}.settings.read|update", which
+     * synapps-auth reads from module.json.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<array{path: string, message: string}>
+     */
+    private function settingsFindings(array $data): array
+    {
+        $classes = is_array($data['settings'] ?? null) ? $data['settings'] : [];
+        $moduleId = (string) ($data['id'] ?? '');
+        $warnings = [];
+
+        foreach ($classes as $index => $class) {
+            if (! is_string($class)) {
+                continue;
+            }
+
+            try {
+                (new SettingsRegistry)->register($class);
+            } catch (InvalidSettingsException $exception) {
+                $warnings[] = ['path' => '/settings/'.$index, 'message' => $exception->getMessage()];
+
+                continue;
+            }
+
+            /** @var class-string<Settings> $class */
+            $owner = $class::module();
+
+            if ($owner !== $moduleId) {
+                $warnings[] = ['path' => '/settings/'.$index, 'message' => "{$class}::module() returns \"{$owner}\", not this module's id \"{$moduleId}\""];
+            }
+        }
+
+        $acl = is_array($data['acl'] ?? null) ? $data['acl'] : [];
+
+        if ($classes !== [] && ! is_array($acl['settings'] ?? null)) {
+            $warnings[] = ['path' => '/acl', 'message' => 'declares "settings" but has no "settings" block in "acl" (synapps-auth reads the settings page permissions from there)'];
+        }
+
+        return $warnings;
     }
 
     /**

@@ -94,7 +94,7 @@ final class ResourceRegistry
 
             $seen[$field->name] = true;
 
-            if ($field->type === 'select' && $field->options === []) {
+            if ($field->lacksOptions()) {
                 throw InvalidResourceException::for($class, "select field \"{$field->name}\" needs options");
             }
 

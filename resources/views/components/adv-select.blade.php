@@ -27,11 +27,15 @@ A fully featured, reactive select component that supports:
 | valueField        | string      | 'value'             | Field name used for option values. |
 | preload           | array       | []                  | Preselected options (for editing existing data). |
 | options           | array       | []                  | Static options for client-side dropdowns. |
-| minSearchLength   | int         | 2                   | Minimum characters before remote search triggers. |
+| minSearchLength   | int         | 2                   | Remote search starts once the query has this many characters. |
 | live              | bool        | false               | If true, updates Livewire immediately on change. |
 | allowCreate       | bool        | false               | If true, allows user to create new options by pressing Enter. |
 | autoLoad          | bool        | true                | If true, auto-loads selected values from wireModel on init. |
 | disabled          | bool        | false               | If true, the select is non-interactive and visually dimmed. |
+| emptyValue        | string|null | null                | Sent when a single select is cleared. Use '' for a non-nullable string property, which Livewire unsets on null. |
+
+The box follows its model: a server-side reset or change (e.g. $this->reset('role'))
+re-resolves the selection. '' / null / [] select nothing, unless an option's value is ''.
 
 Tree options: give an option a `depth` (0 = top level) and the dropdown
 indents it; the closed control, pills and search use the bare label.
@@ -123,7 +127,9 @@ public function loadUser(int|array $ids): array
 
 Component: VmEngine\Synapse\Components\AdvSelect
 View: synapse::components.adv-select
-Version: 1.3.0 — options may carry a `depth` for tree indentation.
+Version: 1.4.0 — follows server-side model changes, reads '' as empty,
+adds `emptyValue`, and remote search starts at minSearchLength characters.
+1.3.0 — options may carry a `depth` for tree indentation.
 1.2.0 — added a `disabled` prop (native disabled on the search
 input and clear/remove buttons, `is-disabled` CSS class, and
 focusInput() is a no-op while disabled).
@@ -138,7 +144,7 @@ focusInput() is a no-op while disabled).
          has no access to the `JSON` global — JSON.parse() inside an x-data
          expression throws "Undefined variable: JSON" and silently falls back
          to an empty data object, breaking every binding in this component. --}}
-    x-data="synapseAdvSelect({{ json_encode($preload ?? []) }}, {{ $multiple ? 'true' : 'false' }}, {{ $searchMethod ? "'{$searchMethod}'" : 'null' }}, {{ $loadMethod ? "'{$loadMethod}'" : 'null' }}, '{{ $wireModel }}', '{{ $labelField }}', '{{ $valueField }}', {{ json_encode($options) }}, {{ $minSearchLength }}, {{ $live ? 'true' : 'false' }}, {{ $allowCreate ? 'true' : 'false' }}, {{ $autoLoad ? 'true' : 'false' }}, {{ $disabled ? 'true' : 'false' }})"
+    x-data="synapseAdvSelect({{ json_encode($preload ?? []) }}, {{ $multiple ? 'true' : 'false' }}, {{ $searchMethod ? "'{$searchMethod}'" : 'null' }}, {{ $loadMethod ? "'{$loadMethod}'" : 'null' }}, '{{ $wireModel }}', '{{ $labelField }}', '{{ $valueField }}', {{ json_encode($options) }}, {{ $minSearchLength }}, {{ $live ? 'true' : 'false' }}, {{ $allowCreate ? 'true' : 'false' }}, {{ $autoLoad ? 'true' : 'false' }}, {{ $disabled ? 'true' : 'false' }}, {{ json_encode($emptyValue) }})"
     x-init="init()"
     wire:ignore
     {{-- .capture: some ancestors (e.g. <x-synapse-modal>'s content box) call
@@ -159,8 +165,7 @@ focusInput() is a no-op while disabled).
         {{-- $fieldAria: wiring from a wrapping <x-synapse-field> (label id, error/hint
              description, invalid/required state). Explicit attributes win; the
              field's label id is dropped when the caller gave an aria-label. --}}
-        {{ $attributes->only(['id', 'aria-label', 'aria-labelledby', 'aria-describedby'])
-            ->merge($attributes->has('aria-label') ? array_diff_key($fieldAria, ['aria-labelledby' => '']) : $fieldAria) }}
+        {{ $attributes->only(['id', 'aria-label', 'aria-labelledby', 'aria-describedby'])->merge($attributes->has('aria-label') ? array_diff_key($fieldAria, ['aria-labelledby' => '']) : $fieldAria) }}
         :class="{ 'is-open': open, 'is-disabled': disabled }"
         :aria-disabled="disabled"
         :aria-expanded="open ? 'true' : 'false'"

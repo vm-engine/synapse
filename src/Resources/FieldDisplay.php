@@ -16,7 +16,7 @@ final class FieldDisplay
         $value = $field->type === 'has_many' ? $model->getAttribute($field->name.'_count') : $model->{$field->name};
 
         return match ($field->type) {
-            'select' => $field->options[(string) self::scalar($value)] ?? self::scalar($value),
+            'select' => $field->options()[(string) self::scalar($value)] ?? self::scalar($value),
             'toggle' => $value ? __('Yes') : __('No'),
             'date' => $value instanceof DateTimeInterface ? $value->format('Y-m-d') : self::scalar($value),
             'belongs_to' => $value instanceof Model ? self::scalar($value->getAttribute($field->labelColumn)) : '',

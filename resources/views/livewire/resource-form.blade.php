@@ -6,63 +6,7 @@
                 wire:submit="save"
             >
                 @foreach ($this->inputs() as $input)
-                    @if ($input['field']->inputView)
-                        @include($input['field']->inputView, [
-                            'field' => $input['field'],
-                            'key' => $input['key'],
-                        ])
-                    @elseif ($input['field']->type === 'text')
-                        <x-synapse-field
-                            :name="$input['key']"
-                            :label="$input['field']->label"
-                            :required="$input['field']->required"
-                        />
-                    @elseif ($input['field']->type === 'textarea')
-                        <x-synapse-field
-                            :name="$input['key']"
-                            :label="$input['field']->label"
-                            :required="$input['field']->required"
-                            type="textarea"
-                        />
-                    @elseif ($input['field']->type === 'number')
-                        <x-synapse-field
-                            :name="$input['key']"
-                            :label="$input['field']->label"
-                            :required="$input['field']->required"
-                            type="number"
-                            step="any"
-                            inputmode="decimal"
-                        />
-                    @elseif ($input['field']->type === 'date')
-                        <x-synapse-field
-                            :name="$input['key']"
-                            :label="$input['field']->label"
-                            :required="$input['field']->required"
-                        >
-                            <x-synapse-datepicker
-                                :id="$input['id']"
-                                wire:model.live="{{ $input['key'] }}"
-                            />
-                        </x-synapse-field>
-                    @elseif ($input['field']->type === 'toggle')
-                        <x-synapse-toggler
-                            :id="$input['id']"
-                            :label="$input['field']->label"
-                            wire:model="{{ $input['key'] }}"
-                        />
-                    @else
-                        <x-synapse-field
-                            :name="$input['key']"
-                            :label="$input['field']->label"
-                            :required="$input['field']->required"
-                        >
-                            <x-synapse-adv-select
-                                :wire-model="$input['key']"
-                                :options="$this->optionsFor($input['field'])"
-                                :multiple="$input['field']->type === 'tags'"
-                            />
-                        </x-synapse-field>
-                    @endif
+                    @include('synapse::livewire.partials.field-input', $input)
                 @endforeach
 
                 @if ($this->usesActionBar())

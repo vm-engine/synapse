@@ -32,6 +32,8 @@ class AdvSelect extends Component
         public bool $disabled = false,
         /** Accessible name for the dropdown's filter input (default: "Search"). */
         public ?string $searchLabel = null,
+        /** What a cleared single select sends; '' for a non-nullable string property (null unsets it). */
+        public ?string $emptyValue = null,
     ) {
         $this->placeholder = $placeholder ?? __('Select an option');
     }

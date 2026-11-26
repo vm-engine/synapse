@@ -420,8 +420,15 @@ $value = dbconf('!app.maintenance_mode'); // Force bypass cache
 ```
 
 **Service binding:** `'dbconf'`
-**Database table:** `configs` (group, key, value, label)
+**Database table:** `configs` (tenant_id, group, key, value, label); `tenant_id` 0 is the central row
 **Command:** `php artisan synapse:db-config group.key value --label="Label"`
+
+**Tenant-aware:**
+- Inside a tenant (the bound `Contracts\ConfigTenant` answers an id), `dbconf()` reads the tenant's row, then the central row, then the default, and writes go to the tenant's row.
+- `dbconf(..., central: true)` (or `DbConfig::get/set(..., central: true)`) always uses the central row.
+- `DbConfig::forget()` deletes the current scope's row, `hasOwn()` tells whether it has one, and `tenantId()` returns the active tenant.
+- Synapse binds `NoConfigTenant` (always central), and synapps-tenancy binds its own. Without it, or before the `tenant_id` migration has run, behaviour is unchanged.
+- A failing resolver reads central and refuses writes.
 
 ### DbLang
 
@@ -751,6 +758,19 @@ See [docs/RESOURCES.md](docs/RESOURCES.md).
 
 ---
 
+## Settings (typed, tenant-aware)
+
+A `VmEngine\Synapse\Settings\Settings` subclass declares a module's settings once: `module()`, `key()` (middle segment, or null), `label()`, `fields()` and `features()` (toggles only). Fields use the Resource `Field` API, limited to text, textarea, number, select, date and toggle; `description()` adds a muted hint, and `Field::select()` takes a closure for lazy options. Values are stored through `dbconf()` under `{module}.{key}.{field}`, so a module adopts this over its existing keys.
+
+- **Register:** list the class in `module.json` `"settings"`, add an `acl.settings` block (read and update), and call `SettingsRoutes::register('<module>')` in `routes/web.backend.php`. That gives the route `{module}.settings` (`Livewire\SettingsPage`), plus a nav entry merged by `SettingsConfigMerger`.
+- **Read:** `setting('pm.invoice.vat')` (typed, field default), `feature('pm.invoice.flag')` (bool), `@feature('…') … @endfeature`. Undeclared keys throw.
+- **Page:** a panel per class. It saves only changed fields, fires `Events\SettingsSaved`, and inside a tenant marks inherited values and offers "Reset to global". Permissions are `$user->can('{module}.settings.read|update')`.
+- **Validation:** `SettingsRegistry` (a lazy singleton) validates the declarations, and `synapps:module:validate` reports invalid classes, a foreign `module()` or a missing `acl.settings`.
+
+See [docs/SETTINGS.md](docs/SETTINGS.md).
+
+---
+
 ## Traits
 
 ### AutoRegistersComponents
@@ -909,7 +929,7 @@ See [docs/TRAITS.md#remembersqueryparams](docs/TRAITS.md#remembersqueryparams) f
 - `<x-synapse-currency currency="$" :decimals="0" :raw="false" />` — `raw` sends the plain number ("1250000.50") to `wire:model` instead of the formatted text; `<x-synapse-field type="currency" prefix="Rp" :decimals="2">` renders it with label/error wiring.
 - `<x-synapse-datepicker :flatpickr="{}" />`
 - `<x-synapse-search-box placeholder="" />` — left search icon, optional `trailing` slot, all other attributes (`wire:model`, ...) pass through to the `<input>`.
-- `<x-synapse-adv-select wire-model="" :options="[['value'=>..,'label'=>..]]" />` — replaces the removed `select`/`multi-select`/`select2`; supports `multiple`, remote `searchMethod`/`loadMethod`, `disabled`; an option's `depth` indents it in the dropdown (tree pickers, no label prefixes).
+- `<x-synapse-adv-select wire-model="" :options="[['value'=>..,'label'=>..]]" />` — replaces the removed `select`/`multi-select`/`select2`; supports `multiple`, remote `searchMethod`/`loadMethod`, `disabled`; an option's `depth` indents it in the dropdown (tree pickers, no label prefixes). It follows server-side model changes (`wire:ignore`, but watches the model); `''`/`null`/`[]` select nothing unless an option's value is `''`; `empty-value=""` makes a clear send `''` instead of `null` (needed for non-nullable `string` properties).
 - `<x-synapse-toggler label="" />`
 - `<x-synapse-password-generator />`, `<x-synapse-drag-n-drop />`, `<x-synapse-file-drop />`
 
