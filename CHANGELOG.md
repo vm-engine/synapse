@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-11-26
+
+> `<x-synapse-adv-select>` changes live in `synapse-components.js`. Existing projects get them with `php artisan synapps:copy-resources --js --force` (or `synapps:patch --force`), then `npm run build`.
+
+### Fixed
+- `<x-synapse-adv-select>` read a model value of `''` (the usual default of a Livewire form string) as a selection. It showed a blank, filled-looking box and hid the placeholder. `''`, `null` and `[]` now select nothing, unless an option carries `''` itself, such as an "All" filter option, which still shows. Values now compare as strings, so `''` no longer matches an option whose value is `0`.
+- `<x-synapse-adv-select>` now follows its model. It is `wire:ignore` and used to read the model only once, so after a server-side `$this->reset('field')` or a form reset after save it kept showing the old choice. It now watches the model and re-resolves the selection from the options, the current selection or `loadMethod`, without sending the value back. The global `reset-tag-input` event, which clears every adv-select on the page, still works.
+
+### Added
+- `<x-synapse-adv-select empty-value="">`: what a cleared single select sends. The default stays `null`. Livewire unsets a non-nullable property set to `null` (e.g. `public string $payment = ''`), and the next read fails, so bind such properties with `empty-value=""` or make them nullable.
+- **Typed settings and feature flags.**
+  - Declare a module's settings once as a `VmEngine\Synapse\Settings\Settings` class, using the Resource `Field` API (text, textarea, number, select, date, toggle) plus `features()` (toggles).
+  - List the class in the new optional `module.json` `"settings"` key, add an `acl.settings` block, and call `SettingsRoutes::register('<module>')` from `routes/web.backend.php`.
+  - That gives the module a generated settings page (`Livewire\SettingsPage`). It has a panel per class, saves only the fields that changed, fires `Events\SettingsSaved`, and needs the `{module}.settings.read` / `.update` permissions. A "Settings" menu entry is added too.
+  - `setting('pm.invoice.vat')` returns the typed value or the field default, `feature('pm.invoice.flag')` returns a bool, and Blade gets `@feature`.
+  - Values are stored through `dbconf()` under `{module}.{key}.{field}`, so a module adopts this over the keys it already uses, with no data migration.
+  - `synapps:module:validate` reports invalid settings classes, a class declared for another module, or a missing `acl.settings` block.
+  - See [docs/SETTINGS.md](docs/SETTINGS.md).
+- **Tenant-aware `dbconf()`.**
+  - `configs` gains `tenant_id`, where `0` is central.
+  - Inside a tenant, `dbconf()` reads the tenant's row, then the central row, then the default, and writes the tenant's row. The new `central: true` argument always uses the central row.
+  - The active tenant comes from the new `Contracts\ConfigTenant`. Synapse binds `NoConfigTenant`, which is always central, and synapps-tenancy binds its own.
+  - Without tenancy, or before the migration runs, behaviour is unchanged. A failing tenant resolver reads central (reported once) and refuses writes.
+  - New: `DbConfig::forget()`, `hasOwn()` and `tenantId()`.
+- `Field::description()`: muted help text under the input, linked with `aria-describedby`. It works on Resource forms and settings pages alike, and `<x-synapse-toggler>` now forwards `aria-describedby`.
+- `Field::select()` accepts a closure for its options. It runs only when the options are needed (rendering, validation), once per request.
+
+### Changed
+- `<x-synapse-adv-select>` remote search now starts once the query reaches `min-search-length` characters, as the prop name and the docs say. It used to wait for one character more. Every remote picker therefore searches one character earlier; the default `2` now searches at 2 characters, not 3. A picker that set the prop one higher to work around this can lower it again.
+- The `configs` unique index is now `(group, key, tenant_id)`. Run `php artisan migrate`.
+- `DbConfig` caches the stored value, not the default. A later `dbconf()` call with a different default now gets its own default, and a missing key is no longer re-queried within a request.
+- Resource forms render their inputs through a shared `livewire/partials/field-input` view, which the settings page uses too. The markup is unchanged apart from description hints.
+- The settings stub's Configuration page lists and edits central `dbconf()` rows only. Projects with their own copy and tenancy should add `->where('tenant_id', 0)` (see UPGRADE.md).
+
 ## [4.1.0] - 2026-11-24
 
 ### Added
