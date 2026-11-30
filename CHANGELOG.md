@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-11-30
+
+### Fixed
+- Plain `<select class="form-input">` showed no arrow. Its rule turns the native arrow off (`appearance: none`) and the old `<x-synapse-select>` wrapper that supplied an arrow element was removed in 3.0, so nothing drew one. `select.form-input` now draws a chevron (a data-URI SVG, allowed by the CSP `img-src data:`), lighter on dark surfaces; multi-value and sized selects stay without. It lives in `synapse-components.css`: existing projects get it with `php artisan synapps:copy-resources --css --force` (which rewrites `synapps.css` too, so keep local edits) and `npm run build`.
+
+### Added
+- **`synapps:prod-audit`**: audits production readiness and, with `--fix`, applies the safe fixes.
+  - Checks the `.env` (`APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY`), session cookies, the CSP hosts, `robots.txt` Disallow rules, secrets in the web root, credentials in `storage/logs`, the http to https redirect (it detects the web server and prints the matching snippet, never edits server config) and the caches.
+  - Dry-run by default (exit code 1 while anything fails); `--fix` asks before each fix, `--fix --force` applies them all. `.env` and `robots.txt` are backed up first; logs are redacted in place without a backup so the secrets don't survive in a copy. See [docs/COMMANDS.md](docs/COMMANDS.md#synappsprod-audit).
+- **Robots header control.**
+  - A module's `module.json` can declare a `robots` list: rules that match a `url` (exact path), a `path` (wildcard), a `route` (name or wildcard) or a `regex`, and send `noindex` and/or `nofollow`.
+  - Pages that only know at render time (for example a CMS item with its own flag) call `robots()->noindex()` / `robots()->nofollow()`.
+  - A global `RobotsHeader` middleware merges the matching rules and those flags, the most restrictive winning, and sends one `X-Robots-Tag` on any response; a crawler-qualified header already on the response is left alone.
+  - Nothing is sent when no rule matches, so existing projects don't change. It's the header only: no `<meta name="robots">`, and `robots.txt` is unaffected.
+  - It only runs when `APP_ENV` is `production`; local, testing and staging responses carry no header (rules are still validated everywhere), so a staging site stays indexable unless it's protected another way.
+  - A regex that can't be evaluated for a request (for example an invalid UTF-8 path) counts as a match, so a restriction that can't be checked still applies; it is logged once.
+  - A response header that carries a crawler qualifier anywhere in its value (`noarchive, googlebot: nofollow`) is left alone and our tokens go in their own value, instead of ending up under that crawler.
+  - `synapps:module:validate` warns about invalid rules, which are skipped at runtime. See [docs/ROBOTS.md](docs/ROBOTS.md).
+- **Design tokens (opt-in).**
+  - A theme's `theme.json` can declare a `tokens` key: brand and accent colours (`base`, optional `dark`, optional pinned `shades`) and `gradients`.
+  - `synapps/config/theme.token.json` overrides them for the active theme. An override `base` replaces that colour's theme entry; otherwise `dark` and `shades` merge, and gradients replace per key.
+  - Shades are generated from the base colour in OKLCH (`Theme\ColorScale`), and pinned `shades` win. `ThemeService::renderStyles()` appends the resolved variables as one `<style>` with the CSP nonce, after the theme styles, with no rebuild needed.
+  - Values are strictly validated; an invalid one is skipped and logged (once per file change, not once per request), never thrown.
+  - `php artisan synapps:theme:tokens` shows what resolved and any problems.
+  - Projects without tokens render exactly as before. See [docs/THEMES.md](docs/THEMES.md#design-tokens).
+- The stub default theme (`stubs/themes/default/theme.json`) pins its brand, accent and gradient values as tokens, equal to the values in its `theme-base.css` (a test guards against drift).
+
 ## [4.2.0] - 2026-11-26
 
 > `<x-synapse-adv-select>` changes live in `synapse-components.js`. Existing projects get them with `php artisan synapps:copy-resources --js --force` (or `synapps:patch --force`), then `npm run build`.
