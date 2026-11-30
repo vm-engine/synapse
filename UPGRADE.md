@@ -530,6 +530,10 @@ Nothing changes until you opt in.
    - If your project has its own copy of the settings stub's Configuration page (`synapps/modules/settings/.../configuration-list.php`), add `->where('tenant_id', 0)` to its `Config::query()` and to the `findOrFail()` in `updateConfig()`, so it lists and edits central rows only.
 3. **Optional:** move hand-built settings pages to `Settings` classes. See [docs/SETTINGS.md](docs/SETTINGS.md). Using the same `dbconf()` keys means no data migration.
 
+### Design tokens
+
+Nothing changes until you opt in. To re-skin a project, create `synapps/config/theme.token.json` (for example `{"brand": {"base": "#0f766e"}}`) and reload; no rebuild is needed. Themes can ship defaults in their `theme.json` `tokens` key. `synapps:copy-themes default --force` brings the default theme's pinned tokens, which wipes local edits to the theme directory, so keep a copy. `php artisan synapps:theme:tokens` shows what resolved. See [docs/THEMES.md](docs/THEMES.md#design-tokens).
+
 ## Deprecation Warnings
 
 Synapse uses Laravel's logging system to warn about deprecated features:

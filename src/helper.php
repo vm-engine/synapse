@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Str;
+use VmEngine\Synapse\Robots\Robots;
 use VmEngine\Synapse\Services\SyNav;
 use VmEngine\Synapse\Services\SynSearchable;
 use VmEngine\Synapse\Services\ThemeService;
@@ -159,6 +160,17 @@ if (! function_exists('feature')) {
     function feature(string $key, bool $central = false): bool
     {
         return app(SettingsRegistry::class)->enabled($key, $central);
+    }
+}
+
+if (! function_exists('robots')) {
+    /**
+     * The current request's robots directives, for pages whose rule is only known while rendering:
+     * robots()->noindex(); robots()->nofollow(). Sent as X-Robots-Tag; it can only add restrictions.
+     */
+    function robots(): Robots
+    {
+        return app(Robots::class);
     }
 }
 

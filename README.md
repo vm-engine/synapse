@@ -16,7 +16,9 @@ A sophisticated modular architecture system for Laravel applications that enable
 - **Service Container Integration**: Module-based bindings and service providers
 - **API Request Logging**: Opt-in, redacted audit trail for API routes via the `api.log` middleware
 - **Hardened CSP**: Config-driven Content-Security-Policy allowlist with per-request script nonces
+- **Robots Header Control**: Per-URL `noindex` / `nofollow` rules declared in `module.json` (url, path, route or regex) or set from page code, sent as `X-Robots-Tag` (the header only; it doesn't replace `robots.txt`)
 - **Upgrade Audit**: Detects (and optionally auto-fixes) legacy patterns when upgrading between Synapse versions, via `synapps:upgrade-audit` or a standalone pre-upgrade script
+- **Production Audit**: `synapps:prod-audit` checks production readiness (env, session cookies, CSP, `robots.txt`, exposed files, credentials in logs, the http to https redirect, caches). Dry-run by default; `--fix` applies the safe fixes after asking, `--fix --force` applies them all (CI/deploy)
 
 ## Quick Start
 
@@ -76,6 +78,7 @@ DbConfig::set('app.site_name', 'My Site');
 - **[Excel Import/Export](docs/EXCEL.md)** - Streaming Excel/CSV import and export with background processing
 - **[Blade Components](docs/COMPONENTS.md)** - UI components for forms, alerts, and more
 - **[Helper Functions](docs/HELPERS.md)** - Global helpers for common tasks
+- **[Robots Header Control](docs/ROBOTS.md)** - `noindex` / `nofollow` per URL, by module rule or from page code
 
 ### Module Development
 
@@ -136,6 +139,9 @@ php artisan synapps:copy-stubs
 
 # Publish settings module
 php artisan synapps:publish-settings
+
+# Audit production readiness (dry-run); add --fix to apply the safe fixes
+php artisan synapps:prod-audit
 ```
 
 ### Helper Functions

@@ -28,6 +28,29 @@
     "accent": "Orange gradient (linear-gradient(135deg,#ffbc99,#fd8953,#ff5246)), exposed as --color-gradient",
     "dark_mode": "Supported via .dark class toggle (Alpine darkMode, persisted); surfaces come from the remapped --color-gray-700/800/900 tokens (#353848 / #292b3c / #222433)"
   },
+  "tokens": {
+    "brand": {
+      "base": "#30498e",
+      "shades": {
+        "25": "#f5f7fd", "50": "#e8eaf6", "100": "#c5cae9", "200": "#9fa8da", "300": "#7986cb", "400": "#5c6bc0",
+        "500": "#30498e", "600": "#283e80", "700": "#1f3270", "800": "#17275f", "900": "#0f1b4d", "950": "#091036"
+      }
+    },
+    "accent": {
+      "base": "#fb5414",
+      "shades": {
+        "50": "#fff5ed", "100": "#ffe7d5", "200": "#ffcca9", "300": "#fea873", "400": "#fd8953",
+        "500": "#fb5414", "600": "#ec390a", "700": "#c4270a", "800": "#9b2111", "900": "#7d1f11", "950": "#440c06"
+      }
+    },
+    "gradients": {
+      "primary": "linear-gradient(135deg, #ffbc99 0%, #fd8953 65%, #ff5246 100%)",
+      "blue": "linear-gradient(135deg, #1febeb 0%, #4979fd 50%, #4a2eeb 100%)",
+      "purple": "linear-gradient(135deg, #f8a4ab 0%, #ba79ce 50%, #8d59e8 100%)",
+      "green": "linear-gradient(135deg, #9ffeb0 0%, #13cda3 50%, #00a89d 100%)",
+      "mix": "linear-gradient(135deg, #fd8953 0%, #ba79ce 25%, #4979fd 50%, #13cda3 100%)"
+    }
+  },
   "css": {
     "all": [],
     "app": [],

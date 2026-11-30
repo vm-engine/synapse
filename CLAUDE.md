@@ -38,6 +38,7 @@ Package guidance for **vm-engine/synapse** - Laravel modular architecture system
 | `synapps:copy-stubs` | Copy stub modules into synapps/modules | When you need example module code | Yes | No |
 | `synapps:copy-resources` | Re-copy stub CSS/JS/assets | Refreshing stub resources after an upgrade | Yes | No |
 | `synapps:copy-themes` | Copy stub themes | Refreshing bundled themes | Yes | No |
+| `synapps:theme:tokens` | Show the resolved design tokens and any invalid values | Checking `theme.json` tokens / `theme.token.json` | Yes | No |
 | `synapps:make` | Create a module component (`object module name`, e.g. `livewire`, `--mfc/--sfc/--class`; `synapse-resource` = a Resource declaration, `resource` = a Laravel API resource) | Building out a module | Yes | No |
 | `synapps:make-theme` | Create new theme from template | Custom themes | Yes | No |
 | `synapps:module:validate` | Validate `module.json` against the contract (`--fix` adds `"contract": 2`, drops `is_package`) | After editing a module.json | Yes | Gate in `synapps:discover` |
@@ -551,6 +552,11 @@ themes/{name}/
 2. Fallback theme layouts (`synapps/resources/themes/{fallback}/`)
 3. Neither exists → `RuntimeException` (run `synapps:copy-themes`)
 
+**Design tokens (opt-in):**
+- A theme's `theme.json` `tokens` key (brand and accent `{base, dark, shades}`, `gradients`) holds defaults, and `synapps/config/theme.token.json` overrides them. An override `base` replaces that colour's theme entry entirely; otherwise `dark` and `shades` merge.
+- `Theme\ThemeTokens` validates and resolves them (`Theme\ColorScale` generates the shades from the base in OKLCH, pinned `shades` win), and `ThemeService::renderStyles()` appends the variables as one nonce'd `<style>` (unlayered `:root` plus `.dark`) after the theme styles. No tokens, nothing emitted.
+- Invalid values are skipped and logged; `php artisan synapps:theme:tokens` shows what resolved. See [docs/THEMES.md](docs/THEMES.md#design-tokens).
+
 **Blade Directives:**
 - `@themeStyles('app')` - Render CDN links + Vite assets (`base.css` + `app.css`)
 - `@themeScripts('app')` - Render CDN scripts + Vite assets (`base.js` + `app.js`)
@@ -768,6 +774,20 @@ A `VmEngine\Synapse\Settings\Settings` subclass declares a module's settings onc
 - **Validation:** `SettingsRegistry` (a lazy singleton) validates the declarations, and `synapps:module:validate` reports invalid classes, a foreign `module()` or a missing `acl.settings`.
 
 See [docs/SETTINGS.md](docs/SETTINGS.md).
+
+---
+
+## Robots header control
+
+A module's optional `module.json` `robots` list sets `noindex` / `nofollow` per URL. Each rule has one matcher (`url` exact path, `path` wildcard, `route` name or wildcard, `regex` PCRE without delimiters and no implicit anchors, max 200 characters) and at least one directive set to `true`. Matchers see the decoded request path with a leading `/`; a `route` rule never matches a request without a named route.
+
+- **Dynamic:** `robots()->noindex()` / `->nofollow()` mark the current request while a page renders (request-scoped, only adds restrictions), for cases like a CMS item with its own flag.
+- **Header:** the global `Http\Middlewares\RobotsHeader` (pushed next to `SecureHeaders`) merges the matching rules and the runtime flags, the most restrictive winning with no way to re-allow, and sets one `X-Robots-Tag` after the route resolved, **only when `app()->environment('production')`** (other environments send nothing; rules still load and validate). No match, no header; a crawler-qualified existing value is untouched and an unqualified one is extended.
+- **Rules:** `Robots\RobotsRules` (a lazy singleton filled from `config('synapps.modules.*.robots')`) skips an invalid rule and logs it once; `synapps:module:validate` warns about the same problems via `Robots\RobotsRule::problems()`.
+- Header only: no meta tag, and it doesn't replace `robots.txt`.
+
+See [docs/ROBOTS.md](docs/ROBOTS.md).
+
 
 ---
 

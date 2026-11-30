@@ -17,6 +17,7 @@ Synapse provides several Artisan commands for managing your modular application.
 | `synapps:remove-module` | Move a module to `.trash` (or delete) and rediscover | Retiring a module | No | No |
 | `synapps:copy-resources` | Re-copy layouts, CSS, JS, assets from stubs | Refreshing stub resources after an upgrade | Yes (asks before overwrite) | No |
 | `synapps:copy-themes` | Copy stub themes into `synapps/resources/themes` | Refreshing bundled themes | Yes | No |
+| `synapps:theme:tokens` | Show the resolved design tokens and any invalid values | Checking `theme.json` tokens / `theme.token.json` | Yes | No |
 | `synapps:searchable-setup` | Enable global search (table + import) | Turning on the Ctrl/⌘+K palette | Yes | No |
 | `synapps:searchable-forget` | Delete searchable entries by source prefix | Cleaning stale search content | Yes | No |
 | `synapps:reconfig` | Interactively update `apps.json` | Changing app code/domains/dependencies after setup | Yes | No |
@@ -27,6 +28,7 @@ Synapse provides several Artisan commands for managing your modular application.
 | `synapse:db-lang` | Manage database translations | When updating translations | Yes | No |
 | `synapse:excel-cleanup` | Mark stale Excel tasks as failed | Scheduled or manual | Yes | No |
 | `synapps:upgrade-audit` | Detect (and optionally auto-fix) legacy Synapse patterns | Before/while upgrading vm-engine/synapse | Yes | No |
+| `synapps:prod-audit` | Audit production readiness; `--fix` applies the safe fixes | Before/after going live, in a deploy script | Yes | No |
 
 > **Note:** If you run `synapps:setup`, you don't need to manually run the other commands unless you're troubleshooting or have specific requirements.
 
@@ -781,6 +783,42 @@ Background import/export jobs update a `last_heartbeat_at` timestamp after each 
 
 ---
 
+## synapps:prod-audit
+
+Audits whether the application is ready for production and, with `--fix`, applies the safe fixes. A dry-run by default: it only reports, and exits `1` while anything fails, so a deploy script can gate on it.
+
+```bash
+php artisan synapps:prod-audit                  # report only
+php artisan synapps:prod-audit --fix            # ask before each fix
+php artisan synapps:prod-audit --fix --force    # apply every fix without asking
+```
+
+### Checks (in this order)
+
+| Check | Looks at | `--fix` |
+|-------|----------|---------|
+| Environment | `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` is https, `APP_KEY` set (reads `.env`, or the running config when there is none) | Sets the first three in `.env` (backed up). Never regenerates `APP_KEY` |
+| Session and cookies | `SESSION_SECURE_COOKIE=true`, `same_site` is `lax` or `strict` | Sets `SESSION_SECURE_COOKIE` |
+| Content-Security-Policy | No `*`, `http:` or `https:` source, no `unsafe-eval` / `unsafe-inline` in `script_src`, Livewire `csp_safe` on | Report only |
+| robots.txt | Any non-empty `Disallow:` rule | Removes the rules, keeps `User-agent` and `Sitemap` (backed up) |
+| Exposed files | `.env`, `.git`, `composer.*`, `vendor/autoload.php`, `artisan` inside `public/`; the `dummy` module | Report only |
+| Sensitive data in logs | Passwords, tokens, Bearer/API keys, `APP_KEY`, session cookies and card numbers in `storage/logs/*.log` | Redacts them in place (no backup: a copy would keep the secrets). Only counts are printed, never the values |
+| Web server | Probes `http://` of `APP_URL` for a redirect to https; detects nginx / Apache / LiteSpeed / Caddy from the `Server` header, then `/etc/*` | Report only: prints the snippet for the detected server, or all of them when it can't tell |
+| Caches | config, routes, events and views are cached | Runs `php artisan optimize` (last, so it caches the fixed `.env`) |
+
+### Backups
+
+`.env` and `robots.txt` are copied to `<file>.bak-<timestamp>` (mode `0600`) before the first change in a run, and the paths are printed. Delete them when you no longer need them: the `.env` copy holds your secrets.
+
+### Notes
+
+- `--force` without `--fix` does nothing and says so.
+- Non-interactive runs without `--force` decline every fix.
+- A check that throws is reported as a failure and the others still run.
+- Fixes are idempotent: a second `--fix --force` finds nothing to change.
+
+---
+
 ## synapps:upgrade-audit
 
 Detect legacy `vm-engine/synapse` patterns that need updating, and optionally auto-fix the ones that are mechanical. By default this command only reports — pass `--apply` to rewrite files.
@@ -853,3 +891,11 @@ php artisan config:clear
 ```
 
 After clearing cache, run `synapps:config` to regenerate Synapse configurations.
+
+## synapps:theme:tokens
+
+```bash
+php artisan synapps:theme:tokens
+```
+
+Prints the design tokens Synapse resolved from the active theme's `theme.json` `tokens` key and `synapps/config/theme.token.json` (the `:root` variables, then the `.dark` ones), and lists any invalid value. It exits with 1 when there are problems and says "No design tokens are configured" when neither file defines any. See [THEMES.md](THEMES.md#design-tokens).

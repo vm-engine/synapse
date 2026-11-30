@@ -59,12 +59,14 @@ use VmEngine\Synapse\Console\Commands\SynAppsMakeTheme;
 use VmEngine\Synapse\Console\Commands\SynAppsModuleUpgrade;
 use VmEngine\Synapse\Console\Commands\SynAppsModuleValidate;
 use VmEngine\Synapse\Console\Commands\SynAppsPatchResources;
+use VmEngine\Synapse\Console\Commands\SynAppsProdAudit;
 use VmEngine\Synapse\Console\Commands\SynAppsPublishSettings;
 use VmEngine\Synapse\Console\Commands\SynAppsReconfig;
 use VmEngine\Synapse\Console\Commands\SynAppsRemoveModule;
 use VmEngine\Synapse\Console\Commands\SynAppsSearchableForget;
 use VmEngine\Synapse\Console\Commands\SynAppsSearchableSetup;
 use VmEngine\Synapse\Console\Commands\SynAppsSetup;
+use VmEngine\Synapse\Console\Commands\SynAppsThemeTokens;
 use VmEngine\Synapse\Console\Commands\SynAppsUpgradeAudit;
 use VmEngine\Synapse\Console\Commands\SynAppsVendorFonts;
 use VmEngine\Synapse\Console\Commands\SynapseDbConfig;
@@ -79,12 +81,15 @@ use VmEngine\Synapse\Finder\SynapseFinder;
 use VmEngine\Synapse\Http\Middlewares\IpFilter;
 use VmEngine\Synapse\Http\Middlewares\LogApiRequest;
 use VmEngine\Synapse\Http\Middlewares\NoCacheHeaders;
+use VmEngine\Synapse\Http\Middlewares\RobotsHeader;
 use VmEngine\Synapse\Http\Middlewares\SecureHeaders;
 use VmEngine\Synapse\Nav\NavBadgeRepository;
 use VmEngine\Synapse\Resources\FailClosedResourceAuthorizer;
 use VmEngine\Synapse\Resources\InvalidResourceException;
 use VmEngine\Synapse\Resources\ResourceConfigMerger;
 use VmEngine\Synapse\Resources\ResourceRegistry;
+use VmEngine\Synapse\Robots\Robots;
+use VmEngine\Synapse\Robots\RobotsRules;
 use VmEngine\Synapse\Services\DbConfig;
 use VmEngine\Synapse\Services\DbLang;
 use VmEngine\Synapse\Services\Module\ModuleRequirements;
@@ -95,6 +100,7 @@ use VmEngine\Synapse\Services\SynSearchable;
 use VmEngine\Synapse\Settings\InvalidSettingsException;
 use VmEngine\Synapse\Settings\SettingsConfigMerger;
 use VmEngine\Synapse\Settings\SettingsRegistry;
+use VmEngine\Synapse\Theme\ThemeTokens;
 
 /**
  * @SuppressWarnings PHPMD.StaticAccess
@@ -143,6 +149,8 @@ class SynapseServiceProvider extends ServiceProvider
                 SynAppsPublishSettings::class,
                 SynAppsCopyStubs::class,
                 SynAppsCopyThemes::class,
+                SynAppsThemeTokens::class,
+                SynAppsProdAudit::class,
                 SynAppsMakeTheme::class,
                 SynAppsVendorFonts::class,
                 SynapseDbConfig::class,
@@ -219,6 +227,7 @@ class SynapseServiceProvider extends ServiceProvider
             $kernel = $this->app->make(Kernel::class);
             $kernel->prependMiddleware(IpFilter::class);
             $kernel->pushMiddleware(SecureHeaders::class);
+            $kernel->pushMiddleware(RobotsHeader::class);
         });
 
         // Register the api.log middleware alias — attached manually per
@@ -326,6 +335,21 @@ class SynapseServiceProvider extends ServiceProvider
 
             return $registry;
         });
+        // The active theme's design tokens plus synapps/config/theme.token.json; paths are resolved
+        // lazily so a changed active theme is picked up.
+        $this->app->singleton(ThemeTokens::class, fn () => new ThemeTokens(
+            fn (): string => app('synapse.theme')->getThemePath('theme.json'),
+            fn (): string => synapps_path('config'.DS.'theme.token.json'),
+        ));
+        // Lazy and per process: the module.json "robots" rules do not change between requests.
+        $this->app->singleton(RobotsRules::class, function () {
+            $rules = new RobotsRules;
+            $rules->loadFromConfig((array) config('synapps.modules', []));
+
+            return $rules;
+        });
+        // Scoped, not singleton: the flags page code sets must not outlive a request on long-running servers.
+        $this->app->scoped(Robots::class);
         // An auth package binds the real check; until then a resource with an acl is denied.
         $this->app->bindIf(ResourceAuthorizer::class, FailClosedResourceAuthorizer::class);
         // synapps-tenancy binds the active tenant; until then every dbconf() value is central.

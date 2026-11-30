@@ -575,6 +575,66 @@ npm run dev
 
 ---
 
+## Design Tokens
+
+A theme can declare its **brand colour, accent colour and gradients** as tokens. Synapse turns them into CSS variables at runtime, so a re-skin is a configuration change: no CSS edit and no `npm run build`.
+
+It's opt-in. With no tokens configured nothing is added to the page, and a theme's own CSS keeps working as it does today. Only these three kinds are tokens; fonts, radius, shadows and the greys stay in the theme's CSS, and so do the few hardcoded colours in component rules.
+
+### Declaring defaults (`theme.json`)
+
+```json
+"tokens": {
+  "brand":  { "base": "#30498e", "dark": "#8fa3e6", "shades": { "600": "#283e80" } },
+  "accent": { "base": "#fb5414" },
+  "gradients": {
+    "primary": "linear-gradient(135deg, #ffbc99 0%, #fd8953 65%, #ff5246 100%)",
+    "blue": { "light": "linear-gradient(135deg, #1febeb, #4a2eeb)", "dark": "linear-gradient(135deg, #0a7a7a, #2a1a8a)" }
+  }
+}
+```
+
+- **`base`** is the 500 step. The other steps are generated from it in OKLCH, which only changes lightness and a little chroma. Brand has steps 25, 50 and 100–900 in hundreds, then 950. Accent has the same without 25.
+- **`shades`** pins exact values for individual steps (`"25"`, `"600"`, …), and a pinned step always wins over the generated one. The default theme pins every step, so it renders exactly as before.
+- **`dark`** is an optional dark-mode base. Its scale is generated and emitted under `.dark`. Without it, dark mode uses the light scale.
+- **`gradients`**: a string applies to both modes; `{light, dark}` sets each. The key `primary` becomes `--color-gradient`, and any other key becomes `--color-gradient-{key}` (lowercase letters, digits and hyphens).
+
+The variables are `--color-brand-{step}`, `--color-accent-{step}` and the gradient names above, the same names the themes' CSS already uses, so every `bg-brand-500`, `text-accent-600` and gradient follows.
+
+### Overriding per project (`synapps/config/theme.token.json`)
+
+The override file holds the same objects, without the `tokens` wrapper, and applies to whichever theme is active:
+
+```json
+{
+  "brand": { "base": "#0f766e", "dark": "#5eead4" },
+  "gradients": { "primary": "linear-gradient(135deg, #99f6e4 0%, #14b8a6 65%, #0f766e 100%)" }
+}
+```
+
+How it merges with the theme's defaults:
+- **A `base` in the override replaces that colour's theme entry entirely.** The theme's pinned `shades` and its `dark` base are dropped, because they would contradict the new base. The override's own `dark` and `shades` apply.
+- **Without a `base`**, `dark` replaces the theme's `dark`, and `shades` merge step by step with the override winning.
+- **Gradients** replace per key.
+
+### How it reaches the page
+
+`ThemeService::renderStyles()` appends one `<style>` (with the CSP nonce) after the theme's styles. It holds an unlayered `:root{…}` block, which beats Tailwind's layered theme variables, and a `.dark,:root:has(.dark){…}` block when dark values exist. The result is cached per process and re-read when either file changes.
+
+### Validation
+
+Colours must be `#rgb` or `#rrggbb`. Gradients must be a plain `linear-gradient(…)` or `radial-gradient(…)` with balanced parentheses and no braces, semicolons, tags, quotes or `url(`. Anything invalid is skipped and logged as a warning, never thrown, so a bad token can't break a page. Check what Synapse resolved:
+
+```bash
+php artisan synapps:theme:tokens
+```
+
+It prints the `:root` and `.dark` variables and any problems, and exits non-zero when there are problems.
+
+### For theme authors
+
+If your `theme-base.css` also declares these variables, keep the `theme.json` tokens equal to them (the default theme pins every step for that reason), or make the tokens the single source. The package has a test that fails if the default theme's tokens and CSS drift apart.
+
 ## Theme Fallback System
 
 Synapse resolves theme layouts through a two-tier fallback chain:

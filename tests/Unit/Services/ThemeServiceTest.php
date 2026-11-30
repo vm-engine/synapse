@@ -287,3 +287,36 @@ test('getThemePath accepts explicit theme override', function () {
 
     expect($path)->toContain('resources/themes/application/css/theme.css');
 });
+
+// ─── design tokens ────────────────────────────────────────────────────────────
+
+test('renderStyles appends the token variables as one <style> after the theme styles', function () {
+    config(['synapps.apps.themes.css' => ['all' => ['https://cdn.test/theme.css']]]);
+    fakeMissingViteManifest();
+    fakeThemeTokens(['brand' => ['base' => '#30498e']], null, bind: true);
+
+    $output = $this->service->renderStyles('app');
+
+    expect($output)->toContain('<link rel="stylesheet" href="https://cdn.test/theme.css">')
+        ->and($output)->toContain('<style>:root{--color-brand-25:')
+        ->and($output)->toContain('--color-brand-500:#30498e;')
+        ->and(strpos($output, '<style'))->toBeGreaterThan(strpos($output, '<link'))
+        ->and(substr_count($output, '<style'))->toBe(1);
+});
+
+test('renderStyles puts the CSP nonce on the token <style>', function () {
+    config(['synapps.apps.themes.css' => []]);
+    fakeMissingViteManifest();
+    fakeThemeTokens(['accent' => ['base' => '#fb5414']], null, bind: true);
+    app()->instance('csp.nonce', 'abc123');
+
+    expect($this->service->renderStyles('app'))->toContain('<style nonce="abc123">');
+});
+
+test('renderStyles emits no <style> when no tokens are configured', function () {
+    config(['synapps.apps.themes.css' => []]);
+    fakeMissingViteManifest();
+    fakeThemeTokens(null, null, bind: true);
+
+    expect($this->service->renderStyles('app'))->toBe('');
+});

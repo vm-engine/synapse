@@ -6,6 +6,7 @@ namespace VmEngine\Synapse\Services;
 
 use Illuminate\Foundation\Vite;
 use RuntimeException;
+use VmEngine\Synapse\Theme\ThemeTokens;
 
 class ThemeService
 {
@@ -24,7 +25,24 @@ class ThemeService
 
         $viteOutput = $this->renderViteStyles($layoutType);
 
-        return $cdnOutput.($cdnOutput && $viteOutput ? "\n    " : '').$viteOutput;
+        $output = $cdnOutput.($cdnOutput && $viteOutput ? "\n    " : '').$viteOutput;
+        $tokenStyle = $this->renderTokenStyle();
+
+        return $output.($output !== '' && $tokenStyle !== '' ? "\n    " : '').$tokenStyle;
+    }
+
+    /** The design-token variables as an inline <style> (nonce'd for a strict CSP), or '' without tokens. */
+    private function renderTokenStyle(): string
+    {
+        $css = app(ThemeTokens::class)->css();
+
+        if ($css === '') {
+            return '';
+        }
+
+        $nonce = csp_nonce();
+
+        return '<style'.($nonce !== '' ? ' nonce="'.e($nonce).'"' : '').'>'.$css.'</style>';
     }
 
     /**

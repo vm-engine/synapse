@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace VmEngine\Synapse\Services\Module;
 
 use VmEngine\Synapse\Resources\Resource;
+use VmEngine\Synapse\Robots\RobotsRule;
 use VmEngine\Synapse\Services\ModuleGenerator\NamespaceResolver;
 use VmEngine\Synapse\Settings\InvalidSettingsException;
 use VmEngine\Synapse\Settings\Settings;
@@ -58,6 +59,7 @@ final class ModuleValidator
         array_push($warnings, ...$resourceWarnings);
         array_push($notices, ...$resourceNotices);
         array_push($warnings, ...$this->settingsFindings($data));
+        array_push($warnings, ...$this->robotsFindings($data));
 
         $legacy = ! array_key_exists('contract', $data);
         if ($legacy) {
@@ -105,6 +107,32 @@ final class ModuleValidator
         }
 
         return [$warnings, $notices];
+    }
+
+    /**
+     * Problems in the module's robots rules, as warnings: a rule that is wrong is skipped at runtime
+     * (the page stays indexable), so this is where the author learns about it.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<array{path: string, message: string}>
+     */
+    private function robotsFindings(array $data): array
+    {
+        $rules = $data['robots'] ?? null;
+
+        if (! is_array($rules)) {
+            return [];
+        }
+
+        $warnings = [];
+
+        foreach (array_values($rules) as $index => $raw) {
+            foreach (is_array($raw) ? RobotsRule::problems($raw) : ['must be an object'] as $problem) {
+                $warnings[] = ['path' => '/robots/'.$index, 'message' => "robots rule {$index}: {$problem}"];
+            }
+        }
+
+        return $warnings;
     }
 
     /**
