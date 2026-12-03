@@ -160,6 +160,7 @@ The `module.json` file is required for all modules and defines module metadata a
 | `lifecycle`     | string | ❌       | Class implementing `ModuleLifecycle` (install / upgrade / uninstall hooks) |
 | `resources`     | array  | ❌       | `Resource` classes (declared CRUD screens) — see [RESOURCES.md](RESOURCES.md) |
 | `robots`        | array  | ❌       | `noindex` / `nofollow` rules by url, path, route name or regex, sent as `X-Robots-Tag` — see [ROBOTS.md](ROBOTS.md) |
+| `widgets`       | object | ❌       | Dashboard widgets keyed by code: `"code": "Class"` or `"code": {"class": ..., "label"?, "size"?, "order"?, "dashboards"?, "acl"?}` — see [DASHBOARD.md](DASHBOARD.md) |
 
 ## Module contract v2
 

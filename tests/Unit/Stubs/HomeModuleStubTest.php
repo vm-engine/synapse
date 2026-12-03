@@ -26,3 +26,8 @@ it('keeps the home module views free of the synapps layout and its partials', fu
             ->not->toContain("@include('synapps::components.layouts.partials");
     }
 });
+
+it('lets the home dashboard host the widget dashboard', function () use ($home) {
+    expect($home('resources/views/components/dashboard/dashboard.blade.php'))
+        ->toContain('<x-synapse-dashboard name="home" />');
+});

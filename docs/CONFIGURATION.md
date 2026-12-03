@@ -202,6 +202,12 @@ $stripeKey = config('synapps.modules.payment.config.stripe_key');
 
 ---
 
+## Dashboard Widgets (`apps.json`)
+
+`apps.json` has a `dashboard` key: `{ "<dashboard>": ["module.code", {"code": "module.code", "size": "md"}] }`. A dashboard with a list shows only those widgets, in that order; an empty or missing list shows every module widget. Widgets are declared in each `module.json` under `"widgets"`. See [DASHBOARD.md](DASHBOARD.md).
+
+---
+
 ## Configuration Override System
 
 Synapse provides a powerful configuration override system that allows modules and applications to override Laravel's default configuration files without modifying the original files.

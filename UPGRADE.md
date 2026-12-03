@@ -113,6 +113,27 @@ See [docs/COMMANDS.md](docs/COMMANDS.md#synappsupgrade-audit) for full command/s
 
 ## Version-Specific Guides
 
+### Dashboard widgets (4.4)
+
+Nothing changes until a module declares widgets. To use them:
+
+```bash
+php artisan migrate                      # synapse_dashboard_layouts
+npm install apexcharts@^7.8              # only needed for chart widgets / <x-synapse-chart>
+php artisan synapps:patch --force        # refreshes synapse-components.js (adds synapseChart)
+npm run build
+```
+
+Widget declarations are a keyed object in `module.json`, and a widget class no longer defines `module()` / `key()`:
+
+```json
+"widgets": { "revenue": "SynApps\\Modules\\Shop\\Widgets\\RevenueWidget" }
+```
+
+Run `php artisan synapps:reconfig` to add the empty `"dashboard": []` key to `apps.json` (or add it by hand), then `php artisan synapps:config`. Fill it with widget codes per dashboard to limit what shows; empty shows every widget.
+
+`synapps:patch --force` reinstalls `synapse-components.js` and warns when `apexcharts` is not installed, because that file now imports it lazily and Vite fails the build without the package.
+
 ### Upgrading to v1.0.0 (From Beta)
 
 #### Breaking Changes

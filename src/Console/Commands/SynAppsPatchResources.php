@@ -650,6 +650,7 @@ class SynAppsPatchResources extends Command
             $stubPath = __DIR__.'/../../../stubs/synapps/resources/css/synapse-components.css';
             file_put_contents($componentsPath, $this->readFile($stubPath));
             $patched = true;
+            $this->ensureApexChartsDependency();
         }
 
         foreach (['synapps.css', 'tailwind-ref.css'] as $filename) {
@@ -686,6 +687,29 @@ class SynAppsPatchResources extends Command
      *
      * Idempotent — an existing synapse-components.js or import is left untouched.
      */
+    /**
+     * synapse-components.js imports apexcharts lazily for <x-synapse-chart>, and Vite fails the build when
+     * the package is missing, so it is a core dependency: declare it in package.json (like setup does for
+     * new projects) and tell the user to install it.
+     */
+    private function ensureApexChartsDependency(): void
+    {
+        if (is_dir(base_path('node_modules/apexcharts'))) {
+            return;
+        }
+
+        $path = base_path('package.json');
+        $package = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+
+        if (is_array($package) && ! isset($package['dependencies']['apexcharts']) && ! isset($package['devDependencies']['apexcharts'])) {
+            $package['dependencies']['apexcharts'] = '^7.8';
+            file_put_contents($path, json_encode($package, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
+            $this->components->info('Added apexcharts ^7.8 to package.json.');
+        }
+
+        $this->components->warn('synapse-components.js now imports apexcharts (dashboard charts). Run `npm install` before `npm run build`.');
+    }
+
     protected function installComponentsJs(): bool
     {
         $jsDir = synapps_path('resources/js');

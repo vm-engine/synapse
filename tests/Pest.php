@@ -5,9 +5,23 @@ declare(strict_types=1);
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\File;
+use Tests\Support\Dashboard\AdminOnlyStat;
+use Tests\Support\Dashboard\BrokenStat;
+use Tests\Support\Dashboard\NoteComponent;
+use Tests\Support\Dashboard\NoteWidget;
+use Tests\Support\Dashboard\RecentOrders;
+use Tests\Support\Dashboard\ReportsOnlyStat;
+use Tests\Support\Dashboard\RevenueStat;
+use Tests\Support\Dashboard\StatusChart;
 use Tests\TestCase;
 use VmEngine\Synapse\Contracts\ConfigTenant;
 use VmEngine\Synapse\Contracts\ResourceAuthorizer;
+use VmEngine\Synapse\Dashboard\DashboardLayouts;
+use VmEngine\Synapse\Dashboard\DashboardResolver;
+use VmEngine\Synapse\Dashboard\Widget;
+use VmEngine\Synapse\Dashboard\WidgetRegistry;
+use VmEngine\Synapse\Livewire\DashboardBoard;
+use VmEngine\Synapse\Livewire\DashboardWidgetHost;
 use VmEngine\Synapse\Robots\RobotsRules;
 use VmEngine\Synapse\SynapseViewServiceProvider;
 use VmEngine\Synapse\Theme\ThemeTokens;
@@ -31,6 +45,53 @@ function registerSynapseComponents(): void
 {
     $method = new ReflectionMethod(SynapseViewServiceProvider::class, 'registerSynapseComponents');
     $method->invoke(new SynapseViewServiceProvider(app()));
+}
+
+/** Fixture class => widget code, all declared by the "shop" module. */
+const DASHBOARD_FIXTURE_CODES = [
+    RevenueStat::class => 'revenue',
+    StatusChart::class => 'status',
+    RecentOrders::class => 'recent',
+    AdminOnlyStat::class => 'admin_only',
+    BrokenStat::class => 'broken',
+    ReportsOnlyStat::class => 'reports_only',
+    NoteWidget::class => 'note',
+];
+
+/**
+ * Register a fixture widget under module "shop" and its mapped code.
+ *
+ * @param  class-string<Widget>  $class
+ * @param  array<string, mixed>  $overrides
+ */
+function registerShopWidget(WidgetRegistry $registry, string $class, array $overrides = []): void
+{
+    $registry->register($class, 'shop', DASHBOARD_FIXTURE_CODES[$class], $overrides);
+}
+
+/**
+ * Bind a widget registry (and a resolver whose acl check is $access) for the test, and register the
+ * dashboard Livewire aliases the view provider registers in a real host.
+ *
+ * @param  list<class-string<Widget>>  $widgets
+ * @param  (Closure(?string): bool)|null  $access
+ */
+function bindDashboard(array $widgets, ?Closure $access = null): void
+{
+    $registry = new WidgetRegistry;
+    foreach ($widgets as $widget) {
+        registerShopWidget($registry, $widget);
+    }
+
+    app()->instance(WidgetRegistry::class, $registry);
+    app()->instance(
+        DashboardResolver::class,
+        new DashboardResolver($registry, new DashboardLayouts, $access ?? fn (?string $acl): bool => true),
+    );
+
+    Livewire\Livewire::component('synapse-dashboard-board', DashboardBoard::class);
+    Livewire\Livewire::component('synapse-dashboard-widget', DashboardWidgetHost::class);
+    Livewire\Livewire::component('shop-note', NoteComponent::class);
 }
 
 /**

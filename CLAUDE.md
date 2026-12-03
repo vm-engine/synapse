@@ -985,6 +985,8 @@ See [docs/TRAITS.md#remembersqueryparams](docs/TRAITS.md#remembersqueryparams) f
 - `<x-synapse-toastr />`
 - `<x-synapse-alert type="success|warning|danger|info" message="" title="" :dismissible="true" :border="false" :solid="false" />`
 - `<x-synapse-badge color="gray|brand|success|warning|danger|info" size="sm|md" icon="">` — pill status badge.
+- `<x-synapse-dashboard name="home" />` — the widgets modules declare in `module.json` `"widgets"` for that dashboard, with per-user show/hide + reorder (see docs/DASHBOARD.md); needs no auth package.
+- `<x-synapse-chart id="" type="donut|pie|line|bar" :series="[]" :labels="[]" />` — apexcharts chart, imported lazily (needs the `apexcharts` npm package).
 
 All component `Alpine.data()` registrations live in `stubs/synapps/resources/js/synapse-components.js` (copied to `synapps/resources/js/`, imported by `synapps.js`, installed into existing projects by `synapps:patch`) — never add inline `<script>` blocks to component views: they don't run when a component first appears through a Livewire morph, and inline object literals break the CSP-safe Alpine build.
 

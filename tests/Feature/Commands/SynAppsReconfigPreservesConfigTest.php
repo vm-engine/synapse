@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use VmEngine\Synapse\Console\Commands\SynAppsReconfig;
+use VmEngine\Synapse\Console\Commands\SynAppsSetup;
 
 describe('config preservation on reconfig', function () {
     it('preserves existing themes config via config() default in SynAppsReconfig source', function () {
@@ -34,5 +35,17 @@ describe('config preservation on reconfig', function () {
 
         expect($source)->toContain("default: config('synapps.apps.notifications.enabled', false)")
             ->and($source)->toContain("'notifications' => [");
+    });
+
+    it('preserves the dashboard widget list via config() default in SynAppsReconfig source', function () {
+        $source = file_get_contents((new ReflectionClass(SynAppsReconfig::class))->getFileName());
+
+        expect($source)->toContain("'dashboard' => config('synapps.apps.dashboard', [])");
+    });
+
+    it('writes an empty dashboard key for a new apps.json in SynAppsSetup source', function () {
+        $source = file_get_contents((new ReflectionClass(SynAppsSetup::class))->getFileName());
+
+        expect($source)->toContain("'dashboard' => [],");
     });
 });

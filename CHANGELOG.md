@@ -5,7 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.4.0] - 2026-12-03
+
+### Added
+- **Dashboard widgets.** Modules declare widgets (`StatWidget`, `ListWidget`, `ChartWidget`, `CustomWidget`) in `module.json` `"widgets"` as a keyed object (code => class, or an object that overrides `label`, `size`, `order`, `dashboards`, `acl`); a page renders `<x-synapse-dashboard name="home" />`.
+  - `synapps/config/apps.json` gets a `dashboard` key (empty by default, written by `synapps:setup`/`synapps:reconfig`) listing the widget codes each dashboard shows; empty shows every module widget. Entries may override `label` and `size`.
+  - A widget's identity is its `module.json` code (`module.code`): `Widget::module()` / `key()` are gone, use `$widget->id()`.
+  - Widgets load lazily and a widget whose `data()` throws shows an inline error instead of breaking the page.
+  - Signed-in users customize in place: they drag the widgets themselves between rows, onto a New row strip or into a Hidden tray, saved as rows per user and per dashboard in the new `synapse_dashboard_layouts` table (two migrations); Reset restores the defaults.
+  - `acl()` is checked through `can_access()` only when an auth package provides it, so the dashboard needs no synapps-auth.
+  - `<x-synapse-chart>` (apexcharts, imported lazily) is also usable on its own.
+  - New npm dependency: `apexcharts ^7.8` (added to `synapps:setup` / `synapps:reconfig`; `synapps:patch --force` warns when it is missing).
+  - Existing projects: `php artisan migrate`, `php artisan synapps:patch --force` (adds apexcharts to package.json), `npm install`, `npm run build`. See [docs/DASHBOARD.md](docs/DASHBOARD.md).
+
+### Changed
+- The stub `home` dashboard hosts `<x-synapse-dashboard name="home" />`.
 
 ## [4.3.0] - 2026-11-30
 

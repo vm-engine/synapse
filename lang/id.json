@@ -68,5 +68,19 @@
     "Using the global value.": "Memakai nilai global.",
     "Yes": "Ya",
     "Yes, delete": "Ya, hapus",
-    "You are not allowed to do that.": "Anda tidak diizinkan melakukan itu."
+    "You are not allowed to do that.": "Anda tidak diizinkan melakukan itu.",
+    "Customize": "Sesuaikan",
+    "Done": "Selesai",
+    "Reset layout": "Atur ulang tata letak",
+    "Drag to reorder": "Seret untuk mengurutkan",
+    "Hide": "Sembunyikan",
+    "Show": "Tampilkan",
+    "Nothing to show.": "Tidak ada yang ditampilkan.",
+    "No widgets available.": "Tidak ada widget.",
+    "This widget could not be loaded.": "Widget ini tidak dapat dimuat.",
+    "The chart could not be loaded.": "Grafik tidak dapat dimuat.",
+    "No data yet": "Belum ada data",
+    "New row": "Baris baru",
+    "Hidden widgets": "Widget tersembunyi",
+    "Drag a widget here to hide it.": "Seret widget ke sini untuk menyembunyikannya."
 }

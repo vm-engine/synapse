@@ -13,12 +13,14 @@ use VmEngine\Synapse\Components\Alert;
 use VmEngine\Synapse\Components\Badge;
 use VmEngine\Synapse\Components\Breadcrumbs;
 use VmEngine\Synapse\Components\Calendar;
+use VmEngine\Synapse\Components\Chart;
 use VmEngine\Synapse\Components\Checkboxes;
 use VmEngine\Synapse\Components\ColorPicker;
 use VmEngine\Synapse\Components\ConfirmButton;
 use VmEngine\Synapse\Components\ConfirmDialog;
 use VmEngine\Synapse\Components\CopyButton;
 use VmEngine\Synapse\Components\Currency;
+use VmEngine\Synapse\Components\Dashboard;
 use VmEngine\Synapse\Components\Datepicker;
 use VmEngine\Synapse\Components\DragNDrop;
 use VmEngine\Synapse\Components\Drawer;
@@ -51,6 +53,8 @@ use VmEngine\Synapse\Components\StatTile;
 use VmEngine\Synapse\Components\Steps;
 use VmEngine\Synapse\Components\Toastr;
 use VmEngine\Synapse\Components\Toggler;
+use VmEngine\Synapse\Livewire\DashboardBoard;
+use VmEngine\Synapse\Livewire\DashboardWidgetHost;
 use VmEngine\Synapse\Services\SynapseUtils;
 
 class SynapseViewServiceProvider extends ServiceProvider
@@ -95,6 +99,10 @@ class SynapseViewServiceProvider extends ServiceProvider
 
         // Makes <livewire:synsearch::palette /> resolvable from resources/views/components/searchable/.
         Livewire::addNamespace('synsearch', __DIR__.'/../resources/views/components/searchable');
+
+        // The dashboard's two Livewire components, used by <x-synapse-dashboard>.
+        Livewire::component('synapse-dashboard-board', DashboardBoard::class);
+        Livewire::component('synapse-dashboard-widget', DashboardWidgetHost::class);
     }
 
     /**
@@ -163,6 +171,8 @@ class SynapseViewServiceProvider extends ServiceProvider
         $blade->component(ExcelExportButton::class, 'synapse-excel-export-button');
         $blade->component(SearchBox::class, 'synapse-search-box');
         $blade->component(StatTile::class, 'synapse-stat-tile');
+        $blade->component(Chart::class, 'synapse-chart');
+        $blade->component(Dashboard::class, 'synapse-dashboard');
         $blade->component(ColorPicker::class, 'synapse-color-picker');
         $blade->component(Steps::class, 'synapse-steps');
         $blade->component(SplitPane::class, 'synapse-split-pane');

@@ -1270,3 +1270,73 @@ Alpine.data('synapseNavSubmenu', (config) => ({
         return 'transform: translateX(' + tx + '%); display: flex; align-items: flex-start; width: 100%; transition: ' + tr + ';';
     }
 }));
+
+// <x-synapse-chart> — ApexCharts, imported lazily so pages without a chart never load it. The host is
+// cleared before rendering because a wire:navigate back-navigation restores DOM that may still hold the
+// old SVG. The chart re-themes when <body> or <html> toggles the `dark` class.
+const synapseChartOptions = (config, dark) => {
+    const circular = config.type === 'donut' || config.type === 'pie';
+    const options = {
+        chart: { type: config.type, height: config.height, toolbar: { show: false }, background: 'transparent', fontFamily: 'inherit' },
+        theme: { mode: dark ? 'dark' : 'light' },
+        series: config.series,
+        dataLabels: { enabled: circular },
+        legend: { position: 'bottom' },
+        grid: { borderColor: dark ? '#374151' : '#e5e7eb', strokeDashArray: 3 },
+        plotOptions: { bar: { borderRadius: 6, columnWidth: '55%' } },
+        stroke: { curve: 'smooth', width: config.type === 'line' ? 3 : 0 },
+    };
+
+    if (circular) {
+        options.labels = config.labels;
+    } else {
+        options.xaxis = { categories: config.labels };
+    }
+
+    return options;
+};
+
+const synapseIsDark = () => document.documentElement.classList.contains('dark') || document.body.classList.contains('dark');
+
+Alpine.data('synapseChart', (config) => ({
+    chart: null,
+    failed: false,
+    observer: null,
+    config,
+
+    async init() {
+        let ApexCharts;
+        try {
+            ({ default: ApexCharts } = await import('apexcharts'));
+        } catch (error) {
+            console.error('[synapse] ApexCharts failed to load.', error);
+            this.failed = true;
+            return;
+        }
+
+        this.destroy();
+        this.$refs.host.innerHTML = '';
+        this.chart = new ApexCharts(this.$refs.host, synapseChartOptions(this.config, synapseIsDark()));
+        await this.chart.render();
+
+        this.observer = new MutationObserver(() => {
+            if (this.chart) {
+                this.chart.updateOptions(synapseChartOptions(this.config, synapseIsDark()));
+            }
+        });
+        this.observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        this.observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    },
+
+    destroy() {
+        if (this.observer) {
+            this.observer.disconnect();
+            this.observer = null;
+        }
+
+        if (this.chart) {
+            this.chart.destroy();
+            this.chart = null;
+        }
+    },
+}));

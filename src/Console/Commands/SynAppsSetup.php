@@ -191,6 +191,7 @@ class SynAppsSetup extends Command
                         '@fortawesome/fontawesome-free' => '^7.1.0',
                         '@phosphor-icons/web' => '^2.1.2',
                         'flatpickr' => '^4.6.13',
+                        'apexcharts' => '^7.8',
                         'vite-plugin-static-copy' => '^3.1.4',
                     ],
                     'dev' => [
@@ -226,6 +227,8 @@ class SynAppsSetup extends Command
                 ],
             ],
             'csp' => self::DEFAULT_CSP,
+            // Widget codes per dashboard, e.g. {"home": ["example.total"]}; empty = every module widget.
+            'dashboard' => [],
             'security' => [
                 'ssrf_allow_loopback' => false,
                 'ip_whitelist' => $ipWhitelist,

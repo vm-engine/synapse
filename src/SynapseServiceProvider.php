@@ -77,6 +77,7 @@ use VmEngine\Synapse\Console\Commands\SynapseRestoreComposer;
 use VmEngine\Synapse\Console\Commands\SynotifSetup;
 use VmEngine\Synapse\Contracts\ConfigTenant;
 use VmEngine\Synapse\Contracts\ResourceAuthorizer;
+use VmEngine\Synapse\Dashboard\WidgetRegistry;
 use VmEngine\Synapse\Finder\SynapseFinder;
 use VmEngine\Synapse\Http\Middlewares\IpFilter;
 use VmEngine\Synapse\Http\Middlewares\LogApiRequest;
@@ -332,6 +333,18 @@ class SynapseServiceProvider extends ServiceProvider
         $this->app->singleton(SettingsRegistry::class, function () {
             $registry = new SettingsRegistry;
             $registry->loadFromConfig((array) config('synapps.modules', []));
+
+            return $registry;
+        });
+        // Lazy, like the settings registry: filled from module.json "widgets" on first use.
+        $this->app->singleton(WidgetRegistry::class, function () {
+            $registry = new WidgetRegistry;
+            $registry->loadFromConfig((array) config('synapps.modules', []));
+            $registry->limitDashboards((array) config('synapps.apps.dashboard', []));
+
+            foreach ($registry->unknownCodes() as $unknown) {
+                Log::warning("[synapse] apps.json dashboard.{$unknown['dashboard']} lists unknown widget \"{$unknown['code']}\"; skipped.");
+            }
 
             return $registry;
         });
