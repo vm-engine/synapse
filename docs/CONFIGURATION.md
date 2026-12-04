@@ -208,6 +208,30 @@ $stripeKey = config('synapps.modules.payment.config.stripe_key');
 
 ---
 
+## Error Handling
+
+Synapse renders uncaught exceptions by environment, `APP_DEBUG` and request type. "Production" means any environment other than `local`.
+
+| Environment | Debug | Result |
+|---|---|---|
+| local | on | Laravel's normal stack page (a Livewire failure keeps Livewire's own modal) |
+| local | off | the real exception message |
+| production | on | the real message only for a `UserFacing` exception, an authorization error or `abort(status, 'message')`; the generic message otherwise |
+| production | off | the generic message: "We could not process your request." for 4xx, "Something went wrong on our side." for 5xx |
+
+| Request | 404 | 403 | Anything else |
+|---|---|---|---|
+| Full page | the application's own 404 page | redirect back with the message | the error view with the message in the page |
+| Livewire action | the application's own 404 page | toastr | toastr |
+
+- Every message is also flashed to the `danger` session key (the toastr component reads it too, so a Livewire message can show again on the next full-page load).
+- The 403 redirect goes back to the previous page; with no previous page, or when it is the page that just failed, to the backend dashboard (or `/`).
+- JSON and API requests, validation and authentication errors keep Laravel's default handling. Reporting and logging are unchanged.
+- The error view is the application's `errors/{status}.blade.php` when present (it receives `$synapseMessage`), otherwise `synapse::errors.generic`.
+- `wire:navigate` shows a failed page like a full-page request: Livewire has no hook for a navigate response status.
+- Mark an exception whose message is safe for end users with `VmEngine\Synapse\Exceptions\UserFacing`.
+- The toastr needs the refreshed JS: `php artisan synapps:patch --force`, then `npm run build`.
+
 ## Configuration Override System
 
 Synapse provides a powerful configuration override system that allows modules and applications to override Laravel's default configuration files without modifying the original files.

@@ -17,6 +17,29 @@ import flatpickr from "flatpickr";
 import monthSelectPlugin from "flatpickr/dist/plugins/monthSelect";
 import "flatpickr/dist/plugins/monthSelect/style.css";
 
+// A failed Livewire request the server answered with a Synapse error body (ErrorResponder) shows as a
+// toastr instead of Livewire's error modal or session-expired prompt.
+Livewire.interceptMessage(({ onError }) => {
+    onError(({ response, body, preventDefault }) => {
+        if (response.headers.get("X-Synapse-Error") !== "1") {
+            return;
+        }
+
+        preventDefault();
+
+        let detail = { message: body };
+        try {
+            detail = JSON.parse(body);
+        } catch (e) {
+            // plain text body
+        }
+
+        window.dispatchEvent(new CustomEvent("notify", {
+            detail: { variant: "danger", title: detail.title, message: detail.message },
+        }));
+    });
+});
+
 // Livewire CSP build: assigning through $wire (e.g. the x-modelable="$wire.value"
 // binding Livewire adds to every #[Modelable] child) throws "properties[name] is
 // not a function". Alpine's CSP evaluator reads `obj.constructor` before any

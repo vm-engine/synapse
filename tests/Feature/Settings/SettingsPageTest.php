@@ -33,12 +33,12 @@ it('renders a panel with every field, its description and the features', functio
     expect(synav()->getActiveMenu())->toBe('shop.settings');
 });
 
-it('answers 404 for a module without settings and 403 without the read permission', function () {
+it('answers 404 for a module without settings and a redirect without the read permission', function () {
     Livewire::test(SettingsPage::class, ['module' => 'blog'])->assertStatus(404);
 
     actAsSettingsUser(fn (string $ability): bool => $ability !== 'shop.settings.read');
 
-    Livewire::test(SettingsPage::class, ['module' => 'shop'])->assertForbidden();
+    Livewire::test(SettingsPage::class, ['module' => 'shop'])->assertRedirect();
 });
 
 it('writes only the fields that changed, as typed values', function () {

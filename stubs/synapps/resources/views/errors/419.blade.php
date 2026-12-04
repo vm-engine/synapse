@@ -25,7 +25,7 @@
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap"
         rel="stylesheet"
     >
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/base.css', 'resources/css/app.css'])
 </head>
 
 <body

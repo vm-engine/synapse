@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace VmEngine\Synapse\Resources\Testing;
 
 use Illuminate\Database\Eloquent\Model;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\ExpectationFailedException;
 use VmEngine\Synapse\Contracts\ResourceAuthorizer;
 use VmEngine\Synapse\Livewire\ResourceForm;
 use VmEngine\Synapse\Livewire\ResourceList;
@@ -56,8 +58,8 @@ trait TestsResource
         $model = $resourceClass::model();
 
         $this->authorizeAllResourceActions(false);
-        Livewire::test(ResourceList::class, ['resource' => $key])->assertForbidden();
-        Livewire::test(ResourceForm::class, ['resource' => $key])->assertForbidden();
+        $this->assertDenied(Livewire::test(ResourceList::class, ['resource' => $key]));
+        $this->assertDenied(Livewire::test(ResourceForm::class, ['resource' => $key]));
 
         $this->authorizeAllResourceActions();
 
@@ -79,5 +81,18 @@ trait TestsResource
             ->assertDispatched('notify', variant: 'success');
 
         Assert::assertNull($model::query()->find($record->getKey()), 'The record should be deleted.');
+    }
+
+    /**
+     * A denied page is a 403, or a redirect back with the message when the ErrorResponder turns a
+     * full-page 403 into one.
+     */
+    private function assertDenied(Testable $component): void
+    {
+        try {
+            $component->assertForbidden();
+        } catch (ExpectationFailedException) {
+            $component->assertRedirect();
+        }
     }
 }

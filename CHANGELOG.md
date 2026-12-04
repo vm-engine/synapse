@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.5.0] - 2026-12-04
+
+### Added
+- **Environment-aware error responses.** `Exceptions\ErrorResponder` (registered on the exception handler by the service provider) shows errors by environment, debug flag and request type: local + debug keeps Laravel's stack page; local without debug shows the real message; production shows a generic message (a "request" wording for 4xx, a "server" wording for 5xx), or with debug on only the message of a `UserFacing` exception, an authorization error or an `abort(status, 'message')`. A Livewire request gets a toastr, a full-page error renders the error view with the message in it, a full-page 403 redirects back, and a 404 keeps the application's own page. The message is also flashed to the `danger` session key. New `Exceptions\UserFacing` marker interface, `synapse::errors.generic` fallback view, and a Livewire error hook in `synapse-components.js` (run `synapps:patch --force` and `npm run build`). See [docs/CONFIGURATION.md](docs/CONFIGURATION.md#error-handling).
+
+### Changed
+- The stub `errors/500.blade.php` shows the error message when one is passed.
+- The stub error views (403, 404, 419, 500, 503) also load `resources/css/base.css`: since the CSS split the Tailwind utilities live there, so the pages rendered unstyled. Existing projects: copy the `@vite([...])` CSS line from the stubs or run `synapps:copy-resources --force` (directory-granular, review first).
+- A full-page 403 (a Livewire component aborting in `mount()`) now redirects back with the message instead of rendering the 403 page; a Livewire action still answers 403 (as a toastr body). `TestsResource::assertResourceBehaves()` accepts either; module tests asserting `assertForbidden()` on a mounted component should assert `assertRedirect()`.
+
 ## [4.4.0] - 2026-12-03
 
 ### Added

@@ -82,5 +82,9 @@
     "No data yet": "Belum ada data",
     "New row": "Baris baru",
     "Hidden widgets": "Widget tersembunyi",
-    "Drag a widget here to hide it.": "Seret widget ke sini untuk menyembunyikannya."
+    "Drag a widget here to hide it.": "Seret widget ke sini untuk menyembunyikannya.",
+    "We could not process your request.": "Permintaan Anda tidak dapat diproses.",
+    "Something went wrong on our side. Please try again later.": "Terjadi kesalahan di sisi kami. Silakan coba lagi nanti.",
+    "Go Home": "Ke Beranda",
+    "Try again": "Coba lagi"
 }

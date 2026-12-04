@@ -156,8 +156,8 @@ it('forbids create and update without permission', function () {
     $product = Product::create(['name' => 'Old', 'price' => 1]);
     authorizeResources(fn (string $action) => $action === 'view');
 
-    Livewire::test(ResourceForm::class, ['resource' => 'product'])->assertForbidden();
-    Livewire::test(ResourceForm::class, ['resource' => 'product', 'record' => (string) $product->id])->assertForbidden();
+    Livewire::test(ResourceForm::class, ['resource' => 'product'])->assertRedirect();
+    Livewire::test(ResourceForm::class, ['resource' => 'product', 'record' => (string) $product->id])->assertRedirect();
 });
 
 it('cannot load or save a record outside the resource query scope', function () {

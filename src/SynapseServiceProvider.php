@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace VmEngine\Synapse;
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
+use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
@@ -78,6 +80,7 @@ use VmEngine\Synapse\Console\Commands\SynotifSetup;
 use VmEngine\Synapse\Contracts\ConfigTenant;
 use VmEngine\Synapse\Contracts\ResourceAuthorizer;
 use VmEngine\Synapse\Dashboard\WidgetRegistry;
+use VmEngine\Synapse\Exceptions\ErrorResponder;
 use VmEngine\Synapse\Finder\SynapseFinder;
 use VmEngine\Synapse\Http\Middlewares\IpFilter;
 use VmEngine\Synapse\Http\Middlewares\LogApiRequest;
@@ -312,6 +315,13 @@ class SynapseServiceProvider extends ServiceProvider
         // Indonesian for framework strings Synapse pages and mail print (notification mail
         // subcopy and footer, layout footers); a project's own lang/id.json still wins.
         $this->loadJsonTranslationsFrom(__DIR__.'/../lang');
+
+        // Environment-aware error responses (toastr for Livewire, in-page message, 403 redirect).
+        $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
+            if ($handler instanceof Handler) {
+                $handler->renderable((new ErrorResponder)->render(...));
+            }
+        });
 
         $this->app->singleton('synav', function ($app) {
             return new SyNav;

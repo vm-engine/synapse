@@ -51,10 +51,10 @@ it('sorts by a sortable column', function () {
         ->assertSeeInOrder(['Beta', 'Alpha']);
 });
 
-it('forbids the list without view permission', function () {
+it('redirects the list without view permission', function () {
     authorizeResources(false);
 
-    Livewire::test(ResourceList::class, ['resource' => 'product'])->assertForbidden();
+    Livewire::test(ResourceList::class, ['resource' => 'product'])->assertRedirect();
 });
 
 it('deletes a record by token', function () {

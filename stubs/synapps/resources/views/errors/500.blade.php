@@ -25,7 +25,7 @@
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap"
         rel="stylesheet"
     >
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/base.css', 'resources/css/app.css'])
 </head>
 
 <body
@@ -75,6 +75,12 @@
                 Oops! Something went wrong on our end. We're working to fix it.
             </p>
         </div>
+
+        @isset($synapseMessage)
+            <div class="mb-8 rounded-lg bg-red-50 p-4 dark:bg-red-900/20">
+                <p class="text-sm text-red-800 dark:text-red-300">{{ $synapseMessage }}</p>
+            </div>
+        @endisset
 
         <div class="mb-8 rounded-lg bg-yellow-50 p-4 dark:bg-yellow-900/20">
             <p class="text-sm text-yellow-800 dark:text-yellow-300">
