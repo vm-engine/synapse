@@ -7,7 +7,7 @@ describe('synapse-components.js stub', function () {
         $js = file_get_contents(__DIR__.'/../../../stubs/synapps/resources/js/synapse-components.js');
 
         expect($js)->toContain("Alpine.data('{$name}'");
-    })->with(['synapseColorPicker', 'synapseSplitPane', 'synapseCopyButton', 'synapseCurrency', 'synapseLoader']);
+    })->with(['synapseColorPicker', 'synapseSplitPane', 'synapseCopyButton', 'synapseCurrency', 'synapseLoader', 'synapseAdvInput']);
 });
 
 it('syncs a live raw currency input with one debounced $commit, not a request per keystroke', function () {

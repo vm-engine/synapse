@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use RuntimeException;
+use VmEngine\Synapse\Components\AdvInput;
 use VmEngine\Synapse\Components\AdvSelect;
 use VmEngine\Synapse\Components\Alert;
 use VmEngine\Synapse\Components\Badge;
@@ -153,6 +154,7 @@ class SynapseViewServiceProvider extends ServiceProvider
         $blade->component(Drawer::class, 'synapse-drawer');
         $blade->component(Modal::class, 'synapse-modal');
         $blade->component(Lightbox::class, 'synapse-lightbox');
+        $blade->component(AdvInput::class, 'synapse-adv-input');
         $blade->component(AdvSelect::class, 'synapse-adv-select');
         $blade->component(Password::class, 'synapse-password');
         $blade->component(PasswordGenerator::class, 'synapse-password-generator');

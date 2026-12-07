@@ -12,126 +12,83 @@
         content="width=device-width, initial-scale=1, shrink-to-fit=no"
     >
     <title>500 - Server Error | {{ config('app.name') }}</title>
-    <link
-        href="https://fonts.googleapis.com"
-        rel="preconnect"
-    >
-    <link
-        href="https://fonts.gstatic.com"
-        rel="preconnect"
-        crossorigin
-    >
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap"
-        rel="stylesheet"
-    >
-    @vite(['resources/css/base.css', 'resources/css/app.css'])
+
+    {{-- Theme CDN Headers (fonts etc. — declared in theme.json) --}}
+    @themeHeaders('guest')
+
+    {{-- Theme CDN Styles + Vite (base.css + guest.css via ThemeService) --}}
+    @themeStyles('guest')
 </head>
 
 <body
-    class="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-900"
-    x-data="synapseErrorShell()"
-    :class="{ 'dark': darkMode === true }"
+    class="min-h-screen bg-gray-50 text-slate-900 antialiased dark:bg-neutral-900 dark:text-neutral-200"
 >
     <script nonce="{{ csp_nonce() }}">
-    (() => {
-        const register = () => {
-            Alpine.data('synapseErrorShell', () => ({
-                darkMode: false,
-                init() {
-                    this.darkMode = JSON.parse(localStorage.getItem('darkMode'));
-                    this.$watch('darkMode', (value) => localStorage.setItem('darkMode', JSON.stringify(value)));
-                }
-            }));
-        };
-    document.addEventListener('alpine:init', register);
-    if (window.Alpine) {
-        register();
-    }
-    })();
+        try {
+            if (JSON.parse(localStorage.getItem('darkMode')) === true) {
+                document.body.classList.add('dark');
+            }
+        } catch (e) {}
     </script>
-    <div class="mx-auto max-w-2xl px-4 text-center">
-        <div class="mb-8">
-            <div class="mb-4 flex justify-center">
-                <svg
-                    class="size-24 text-red-600 dark:text-red-500"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                    />
-                </svg>
-            </div>
-            <h1 class="mb-4 text-6xl font-bold text-gray-900 dark:text-white">500</h1>
-            <p class="mb-2 text-3xl font-semibold text-gray-800 dark:text-gray-200">
-                Internal Server Error
-            </p>
-            <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">
+
+    <main class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gray-50 px-6 dark:bg-neutral-900">
+        {{-- Foreground Content --}}
+        <div class="relative z-10 mx-auto max-w-lg pb-28 text-center sm:pb-40 md:pb-44">
+            <h1 class="mb-3 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl dark:text-neutral-100">
+                Server error
+            </h1>
+            <p class="mx-auto mb-4 max-w-md text-sm leading-relaxed text-slate-500 sm:text-base dark:text-neutral-400">
                 Oops! Something went wrong on our end. We're working to fix it.
             </p>
-        </div>
-
-        @isset($synapseMessage)
-            <div class="mb-8 rounded-lg bg-red-50 p-4 dark:bg-red-900/20">
-                <p class="text-sm text-red-800 dark:text-red-300">{{ $synapseMessage }}</p>
-            </div>
-        @endisset
-
-        <div class="mb-8 rounded-lg bg-yellow-50 p-4 dark:bg-yellow-900/20">
-            <p class="text-sm text-yellow-800 dark:text-yellow-300">
+            @isset($synapseMessage)
+                <p class="mx-auto mb-4 max-w-md rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-300">{{ $synapseMessage }}</p>
+            @endisset
+            <p class="mx-auto mb-8 max-w-md text-sm text-slate-400 dark:text-neutral-500">
                 If this problem persists, please contact support with the error details.
             </p>
+
+            <div class="flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <a
+                    href="{{ url('/') }}"
+                    class="btn primary w-full sm:w-auto"
+                >
+                    <i class="ph ph-house"></i>
+                    Go Home
+                </a>
+
+                <button
+                    type="button"
+                    data-error-action="reload"
+                    class="btn secondary w-full sm:w-auto dark:text-white"
+                >
+                    <i class="ph ph-arrow-clockwise"></i>
+                    Try Again
+                </button>
+            </div>
         </div>
 
-        <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <a
-                href="{{ url('/') }}"
-                class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-500 dark:hover:bg-blue-600 dark:focus:ring-blue-800"
-            >
-                <svg
-                    class="size-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                    />
-                </svg>
-                Go Home
-            </a>
-
-            <button
-                onclick="window.location.reload()"
-                class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-6 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-gray-700"
-            >
-                <svg
-                    class="size-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                    />
-                </svg>
-                Try Again
-            </button>
+        {{-- Giant Watermark 500 --}}
+        <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 -bottom-6 flex justify-center select-none sm:-bottom-10 md:-bottom-24"
+        >
+            <span class="text-[11rem] font-bold leading-[0.82] tracking-tight text-slate-200/80 sm:text-[17rem] md:text-[23rem] lg:text-[36rem] dark:text-neutral-800/80">
+                500
+            </span>
         </div>
-    </div>
+    </main>
 
-    @vite(['resources/js/app.js'])
+    <script nonce="{{ csp_nonce() }}">
+        document.querySelectorAll('[data-error-action]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                if (button.dataset.errorAction === 'back') {
+                    window.history.back();
+                } else {
+                    window.location.reload();
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

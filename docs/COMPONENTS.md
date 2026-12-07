@@ -149,6 +149,43 @@ Without `raw` the component keeps sending the formatted text, as before.
 
 ---
 
+### Adv Input
+
+Text input that restricts **which characters can be typed or pasted**. It is a filter, not a mask: `wire:model` receives the text exactly as typed, so leading zeros are kept (ID numbers, codes, phone numbers).
+
+```blade
+{{-- Digits only, exactly 16 characters; counter shows "12/16 · 4 tersisa", green when complete --}}
+<x-synapse-adv-input allow="digits" length="16" counter wire:model="nik" />
+
+{{-- Literal list of allowed characters, uppercased, trimmed on blur, max 20 --}}
+<x-synapse-adv-input allow="0123456789-/" maxlength="20" counter trim wire:model="reference" />
+
+{{-- Regex per character, with prefix/suffix --}}
+<x-synapse-adv-input pattern="[A-Z0-9]" case="upper" wire:model="plate">
+    <x-slot:prefix>ID</x-slot:prefix>
+    <x-slot:suffix>kg</x-slot:suffix>
+</x-synapse-adv-input>
+```
+
+**Props:**
+- `allow` (string) - A preset (`digits` `[0-9]`, `alpha` `[A-Za-z]`, `alphanumeric` `[A-Za-z0-9]`, `hex` `[0-9A-Fa-f]`) or a literal list of allowed characters (`"0123456789-/"`)
+- `pattern` (string) - Regex source tested against each character (`"[A-Z0-9]"`). A character must pass `allow` **and** `pattern`; with neither set nothing is filtered
+- `maxlength` (int) - Maximum characters, enforced on typing and paste
+- `length` (int) - Exact number of characters required; wins over `maxlength`. The counter adds "N tersisa" and turns green when the length is reached
+- `counter` (bool) - Counter below the input: `12`, `12/50` (amber from 90% of the limit, red at it) or `12/16 · 4 tersisa` (with `length`)
+- `case` (`upper` | `lower`) - Applied as the user types, **before** the `allow`/`pattern` filter (so `allow="ABC" case="upper"` accepts a typed `a`)
+- `trim` (bool) - Trim surrounding whitespace on blur
+
+**Slots:** `prefix`, `suffix` (same look as the currency symbol). Other attributes (`id`, `wire:model`, `placeholder`, `aria-*`, `class`) go to the `<input>`.
+
+Notes:
+- Disallowed characters are dropped from a paste instead of rejecting it, and the limit is applied after filtering (pasting `1234 5678 9012 3456` into a 16-digit field keeps all 16 digits). The component sets no native `maxlength` for that reason.
+- A character typed in the middle of a field that is already full drops the last character, rather than being rejected.
+- Wrong `case` values and invalid `pattern` regexes throw an `InvalidArgumentException` when the component renders.
+- Requires the `synapseAdvInput` component from `synapse-components.js` (run `synapps:patch --force`, then `npm run build`).
+
+---
+
 ### Datepicker
 
 Date picker using Flatpickr:

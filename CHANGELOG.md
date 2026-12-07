@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.6.0] - 2026-12-07
+
+### Added
+- **`<x-synapse-adv-input>`**: a text input that restricts which characters can be typed or pasted. `allow` takes a preset (`digits`, `alpha`, `alphanumeric`, `hex`) or a literal character list, `pattern` a per-character regex; also `maxlength`, `length` (exact), `counter` (`12`, `12/50`, `12/16 · 4 tersisa`, colour changes near and at the limit), `case` (`upper`/`lower`), `trim` (on blur) and `prefix`/`suffix` slots. It is a filter, not a mask: `wire:model` receives the text as typed, leading zeros included. Adds the `left` key to `lang/id.json` and `Alpine.data('synapseAdvInput')` to `synapse-components.js` (run `synapps:patch --force` and `npm run build`).
+
+### Changed
+- Default theme: `.btn.sm` and `.btn.xs` label sizes raised from 0.68rem (~9px, unreadable) to 0.875rem and 0.75rem.
+- Ported the designer's remaining default-theme work into the stubs: datatable header cells use a 1px right/bottom white border (`theme-base.css`), and the global search trigger is a fixed-height `h-10` field (`sm:w-48`) with the palette panel pinned to full width (`synapse-components.css`). The rest of the designer branch (SmartCoop branding, `smartcoopSubmenu`, breadcrumbs partial, older nav/impersonation includes) is already covered by the stub's Synapse-named equivalents and was deliberately not copied.
+- **The stub error pages (403, 404, 419, 500, 503) are redesigned**: a centred heading, message and buttons over a giant watermark of the status code. They render through the theme (`@themeHeaders('guest')` / `@themeStyles('guest')`, so `base.css`, the theme font and the theme buttons) instead of hardcoded Google Fonts, `@vite(app.css)` and the Alpine `synapseErrorShell` dark-mode shell. Dark mode is read from `localStorage.darkMode`, and the Go Back / Refresh / Try Again buttons use a nonce'd listener instead of inline `onclick`, so they work under a strict CSP. The 403 and 503 still show the exception message and the 500 still shows `$synapseMessage`. Existing projects: run `synapps:copy-resources --force` (directory-granular, review first) or copy the five files from `stubs/synapps/resources/views/errors/`; this supersedes the 4.5.0 `base.css` line.
+
 ## [4.5.0] - 2026-12-04
 
 ### Added

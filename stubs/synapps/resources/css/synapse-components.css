@@ -1357,10 +1357,15 @@ nav[aria-label="Pagination Navigation"] > div:last-child > div:last-child > span
 
 /* Global search palette (synsearch) */
 .synsearch-trigger {
-    @apply text-on-surface dark:text-on-surface-dark border-outline dark:border-outline-dark inline-flex items-center gap-2 rounded-md border bg-transparent px-2 py-1;
+    @apply text-on-surface dark:text-on-surface-dark border-outline dark:border-outline-dark inline-flex h-10 items-center justify-between gap-2 rounded-md border bg-transparent px-3 sm:w-48;
 }
 .synsearch-kbd {
     @apply text-on-surface/60 dark:text-on-surface-dark/60 hidden text-xs sm:inline;
+}
+/* .syn-modal-panel here has no w-full (theme restyle), so max-w-2xl alone
+   would let the palette shrink/grow with its results — pin it to the max. */
+.syn-modal-panel:has(> .synsearch-panel) {
+    @apply w-full;
 }
 .synsearch-panel {
     @apply flex max-h-[70vh] flex-col;

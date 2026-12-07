@@ -512,6 +512,88 @@ Alpine.data('synapseCurrency', (value, decimals, syncDelay) => ({
     },
 }));
 
+// <x-synapse-adv-input>: restricts what can be typed. NOT a mask: wire:model gets the text as typed.
+// adv-input-helpers:start
+// Case transform first, then keep only characters that pass both `allow` and `pattern`, then cut to `max`.
+// Regexes arrive as strings (Alpine's CSP build cannot parse regex literals) and are anchored per character.
+const synapseAdvInputClean = (text, cfg) => {
+    let value = String(text ?? '');
+    if (cfg.case === 'upper') value = value.toUpperCase();
+    if (cfg.case === 'lower') value = value.toLowerCase();
+    const allow = cfg.allow ? new RegExp('^(?:' + cfg.allow + ')$', 'u') : null;
+    const pattern = cfg.pattern ? new RegExp('^(?:' + cfg.pattern + ')$', 'u') : null;
+    let chars = Array.from(value).filter((char) => (!allow || allow.test(char)) && (!pattern || pattern.test(char)));
+    if (cfg.max) chars = chars.slice(0, cfg.max);
+    return chars.join('');
+};
+
+// 'ok' | 'warn' (>= 90% of max) | 'full' (at max) | 'done' (exact length reached)
+const synapseAdvInputState = (count, cfg) => {
+    if (cfg.exact) return count === cfg.max ? 'done' : 'ok';
+    if (!cfg.max) return 'ok';
+    if (count >= cfg.max) return 'full';
+    return count >= cfg.max * 0.9 ? 'warn' : 'ok';
+};
+
+const synapseAdvInputLabel = (count, cfg) => {
+    if (!cfg.max) return String(count);
+    const base = count + '/' + cfg.max;
+    return cfg.exact ? base + ' · ' + Math.max(cfg.max - count, 0) + ' ' + cfg.left : base;
+};
+// adv-input-helpers:end
+
+// Filters on the `input` event so typing, paste, drop and autofill are all covered. When it removes characters
+// it keeps the caret where it was and re-emits `input`, so wire:model sees the cleaned text.
+Alpine.data('synapseAdvInput', (cfg) => ({
+    count: 0,
+    init() {
+        // x-ref children are registered after the parent's init(): wait a tick.
+        this.$nextTick(() => {
+            const input = this.$refs.input;
+            // Prefix/suffix items are absolutely positioned: make room for them.
+            if (this.$refs.prefix) input.style.paddingLeft = this.$refs.prefix.offsetWidth + 12 + 'px';
+            if (this.$refs.suffix) input.style.paddingRight = this.$refs.suffix.offsetWidth + 12 + 'px';
+            this.refresh();
+        });
+        // Server-side changes (reset after save, a value set by an action) do not fire `input`.
+        if (cfg.model) this.$wire.$watch(cfg.model, () => this.$nextTick(() => this.refresh()));
+    },
+    refresh() {
+        this.count = Array.from(this.$refs.input.value).length;
+    },
+    emit() {
+        this.$refs.input.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    onInput() {
+        const input = this.$refs.input;
+        const typed = input.value;
+        // ponytail: no native maxlength (it cuts a paste before the filter runs), so a character typed in the
+        // middle of a FULL field drops the last character instead of being rejected; track the previous value if that matters.
+        const cleaned = synapseAdvInputClean(typed, cfg);
+        if (cleaned !== typed) {
+            const caret = synapseAdvInputClean(typed.slice(0, input.selectionStart ?? typed.length), cfg).length;
+            input.value = cleaned;
+            input.setSelectionRange(caret, caret);
+            this.emit();
+        }
+        this.refresh();
+    },
+    onBlur() {
+        const input = this.$refs.input;
+        if (cfg.trim && input.value !== input.value.trim()) {
+            input.value = input.value.trim();
+            this.emit();
+        }
+        this.refresh();
+    },
+    get label() {
+        return synapseAdvInputLabel(this.count, cfg);
+    },
+    get state() {
+        return synapseAdvInputState(this.count, cfg);
+    },
+}));
+
 // <x-synapse-drag-n-drop>
 Alpine.data('synapseDragDrop', (config) => ({
     fileName: '',

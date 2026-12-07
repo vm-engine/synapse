@@ -12,121 +12,72 @@
         content="width=device-width, initial-scale=1, shrink-to-fit=no"
     >
     <title>503 - Service Unavailable | {{ config('app.name') }}</title>
-    <link
-        href="https://fonts.googleapis.com"
-        rel="preconnect"
-    >
-    <link
-        href="https://fonts.gstatic.com"
-        rel="preconnect"
-        crossorigin
-    >
-    <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap"
-        rel="stylesheet"
-    >
-    @vite(['resources/css/base.css', 'resources/css/app.css'])
+
+    {{-- Theme CDN Headers (fonts etc. — declared in theme.json) --}}
+    @themeHeaders('guest')
+
+    {{-- Theme CDN Styles + Vite (base.css + guest.css via ThemeService) --}}
+    @themeStyles('guest')
 </head>
 
 <body
-    class="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-900"
-    x-data="synapseErrorShell()"
-    :class="{ 'dark': darkMode === true }"
+    class="min-h-screen bg-gray-50 text-slate-900 antialiased dark:bg-neutral-900 dark:text-neutral-200"
 >
     <script nonce="{{ csp_nonce() }}">
-    (() => {
-        const register = () => {
-            Alpine.data('synapseErrorShell', () => ({
-                darkMode: false,
-                init() {
-                    this.darkMode = JSON.parse(localStorage.getItem('darkMode'));
-                    this.$watch('darkMode', (value) => localStorage.setItem('darkMode', JSON.stringify(value)));
-                }
-            }));
-        };
-    document.addEventListener('alpine:init', register);
-    if (window.Alpine) {
-        register();
-    }
-    })();
+        try {
+            if (JSON.parse(localStorage.getItem('darkMode')) === true) {
+                document.body.classList.add('dark');
+            }
+        } catch (e) {}
     </script>
-    <div class="mx-auto max-w-2xl px-4 text-center">
-        <div class="mb-8">
-            <div class="mb-4 flex justify-center">
-                <svg
-                    class="size-24 text-orange-600 dark:text-orange-500"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                    />
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                </svg>
-            </div>
-            <h1 class="mb-4 text-6xl font-bold text-gray-900 dark:text-white">503</h1>
-            <p class="mb-2 text-3xl font-semibold text-gray-800 dark:text-gray-200">
-                Service Unavailable
-            </p>
-            <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">
+
+    <main class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gray-50 px-6 dark:bg-neutral-900">
+        {{-- Foreground Content --}}
+        <div class="relative z-10 mx-auto max-w-lg pb-28 text-center sm:pb-40 md:pb-44">
+            <h1 class="mb-3 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl dark:text-neutral-100">
+                Service unavailable
+            </h1>
+            <p class="mx-auto mb-4 max-w-md text-sm leading-relaxed text-slate-500 sm:text-base dark:text-neutral-400">
                 {{ $exception->getMessage() ?: "We're currently performing maintenance. We'll be back shortly." }}
             </p>
-        </div>
+            <p class="mx-auto mb-8 max-w-md text-sm text-slate-400 dark:text-neutral-500">
+                This is temporary. Please check back in a few minutes.
+            </p>
 
-        <div class="mb-8 rounded-lg bg-blue-50 p-4 dark:bg-blue-900/20">
-            <div class="flex items-center justify-center gap-2">
-                <svg
-                    class="size-5 text-blue-600 dark:text-blue-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+            <div class="flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <button
+                    type="button"
+                    data-error-action="reload"
+                    class="btn primary w-full sm:w-auto"
                 >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                </svg>
-                <p class="text-sm text-blue-800 dark:text-blue-300">
-                    This is temporary. Please check back in a few minutes.
-                </p>
+                    <i class="ph ph-arrow-clockwise"></i>
+                    Refresh Page
+                </button>
             </div>
         </div>
 
-        <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <button
-                onclick="window.location.reload()"
-                class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-500 dark:hover:bg-blue-600 dark:focus:ring-blue-800"
-            >
-                <svg
-                    class="size-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                    />
-                </svg>
-                Refresh Page
-            </button>
+        {{-- Giant Watermark 503 --}}
+        <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 -bottom-6 flex justify-center select-none sm:-bottom-10 md:-bottom-24"
+        >
+            <span class="text-[11rem] font-bold leading-[0.82] tracking-tight text-slate-200/80 sm:text-[17rem] md:text-[23rem] lg:text-[36rem] dark:text-neutral-800/80">
+                503
+            </span>
         </div>
-    </div>
+    </main>
 
-    @vite(['resources/js/app.js'])
+    <script nonce="{{ csp_nonce() }}">
+        document.querySelectorAll('[data-error-action]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                if (button.dataset.errorAction === 'back') {
+                    window.history.back();
+                } else {
+                    window.location.reload();
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

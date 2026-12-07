@@ -687,7 +687,7 @@ input[type="radio"] {
     @apply border-0;
 
     & > th {
-        @apply border-r border-white bg-brand-100 p-4 last:border-none lg:px-6 lg:py-4 dark:border-neutral-800 dark:bg-brand-500/30;
+        @apply border-r-[0.0625rem] border-b-[0.0625rem] border-white bg-brand-100 p-4 lg:px-6 lg:py-4 dark:border-neutral-800 dark:bg-brand-500/30;
 
         & div .ph {
             @apply text-lg! leading-none;
@@ -849,12 +849,12 @@ input[type="radio"] {
    ======================================== */
 .btn.sm {
     padding: 8px 12px;
-    font-size: 0.68rem;
+    font-size: 0.875rem;
 }
 
 .btn.xs {
     padding: 5px 10px;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
 }
 
 .btn.lg {

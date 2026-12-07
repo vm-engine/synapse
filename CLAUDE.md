@@ -947,6 +947,7 @@ See [docs/TRAITS.md#remembersqueryparams](docs/TRAITS.md#remembersqueryparams) f
 - `<x-synapse-radio-buttons name="" :options="[]" :model="" />`
 - `<x-synapse-password />`
 - `<x-synapse-currency currency="$" :decimals="0" :raw="false" />` — `raw` sends the plain number ("1250000.50") to `wire:model` instead of the formatted text; `<x-synapse-field type="currency" prefix="Rp" :decimals="2">` renders it with label/error wiring.
+- `<x-synapse-adv-input allow="digits|alpha|alphanumeric|hex|<literal chars>" pattern="[A-Z]" :maxlength="" :length="" counter case="upper|lower" trim />` — filters what can be typed/pasted (not a mask: `wire:model` gets the text as typed, leading zeros kept); `length` = exact (counter shows "N tersisa"); `prefix`/`suffix` slots; no native `maxlength` (it would cut a paste before the filter).
 - `<x-synapse-datepicker :flatpickr="{}" />`
 - `<x-synapse-search-box placeholder="" />` — left search icon, optional `trailing` slot, all other attributes (`wire:model`, ...) pass through to the `<input>`.
 - `<x-synapse-adv-select wire-model="" :options="[['value'=>..,'label'=>..]]" />` — replaces the removed `select`/`multi-select`/`select2`; supports `multiple`, remote `searchMethod`/`loadMethod`, `disabled`; an option's `depth` indents it in the dropdown (tree pickers, no label prefixes). It follows server-side model changes (`wire:ignore`, but watches the model); `''`/`null`/`[]` select nothing unless an option's value is `''`; `empty-value=""` makes a clear send `''` instead of `null` (needed for non-nullable `string` properties).

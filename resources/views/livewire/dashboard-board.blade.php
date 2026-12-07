@@ -4,18 +4,18 @@
         <div class="flex justify-end gap-2">
             @if ($customizing)
                 <button
-                    class="btn secondary sm"
+                    class="btn secondary sm text-sm!"
                     type="button"
                     wire:click="resetLayout"
                 >{{ __('Reset layout') }}</button>
                 <button
-                    class="btn primary sm"
+                    class="btn primary sm text-sm!"
                     type="button"
                     wire:click="toggleCustomize"
                 >{{ __('Done') }}</button>
             @else
                 <button
-                    class="btn secondary sm"
+                    class="btn secondary sm text-sm!"
                     type="button"
                     wire:click="toggleCustomize"
                 >
@@ -32,7 +32,7 @@
     @foreach ($this->layout['rows'] as $rowIndex => $row)
         @if ($customizing)
             <div
-                class="flex min-h-10 items-center justify-center rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 dark:border-gray-700"
+                class="flex min-h-10 items-center justify-center rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 dark:border-gray-700"
                 wire:key="strip-{{ $rowIndex }}-{{ implode('-', array_column($row, 'id')) }}"
                 wire:sort="moveWidget"
                 wire:sort:group="dashboard"
@@ -69,7 +69,7 @@
                                 title="{{ __('Drag to reorder') }}"
                                 wire:sort:handle
                             ></span>
-                            <span class="grow truncate text-xs text-gray-500">{{ $tile['label'] }}</span>
+                            <span class="grow truncate text-sm text-gray-500">{{ $tile['label'] }}</span>
                             <button
                                 class="btn-icon"
                                 type="button"
@@ -92,7 +92,7 @@
 
     @if ($customizing)
         <div
-            class="flex min-h-10 items-center justify-center rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 dark:border-gray-700"
+            class="flex min-h-10 items-center justify-center rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 dark:border-gray-700"
             wire:sort="moveWidget"
             wire:sort:group="dashboard"
             wire:sort:group-id="new-{{ count($this->layout['rows']) }}"
@@ -129,7 +129,7 @@
                 @endforeach
                 @if ($this->layout['hidden'] === [])
                     <span
-                        class="text-xs text-gray-400"
+                        class="text-sm text-gray-400"
                         wire:sort:ignore
                     >{{ __('Drag a widget here to hide it.') }}</span>
                 @endif
