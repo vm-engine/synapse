@@ -277,15 +277,12 @@ test('default theme ships every layout partial its layouts include', function ()
     }
 });
 
-test('default theme only includes its CMS partials when synmod-cms is installed', function () {
+test('default theme frontend layout exposes generic hooks instead of referencing the CMS', function () {
     $source = File::get(themeStubPath('default', 'layouts/frontend.blade.php'));
 
-    expect($source)->toContain('class_exists(\VmEngine\Cms\Support\CmsUrl::class)');
-
-    foreach (['cms-head', 'cms-nav', 'cms-footer'] as $partial) {
-        expect($source)->toContain("@includeWhen(\$hasCms, 'theme::partials.{$partial}')")
-            ->and(themeStubPath('default', "layouts/partials/{$partial}.blade.php"))->toBeFile();
-    }
+    expect($source)->not->toContain('Cms')->not->toContain('cms-')
+        ->toContain("@stack('head')")->toContain("@stack('nav')")
+        ->toContain("@stack('footer')")->toContain("@stack('body-end')");
 
     expect(themeStubPath('default', 'css/cms.css'))->toBeFile()
         ->and(File::get(themeStubPath('default', 'css/theme-frontend.css')))->toContain('@import "./cms.css";');
