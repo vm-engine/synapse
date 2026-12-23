@@ -7,7 +7,7 @@
         "laravel/framework": "^13.0",
         "livewire/livewire": "^4.0",
         "composer/semver": "^3.0",
-        "openspout/openspout": "^4.0",
+        "openspout/openspout": "^5.16.1",
         "phpoffice/phpspreadsheet": "^2.0"
     },
     "require-dev": {

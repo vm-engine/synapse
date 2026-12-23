@@ -55,7 +55,7 @@ class SpoutReader implements ReaderInterface
                 $rowNumber++;
                 $cells = array_map(
                     fn (Cell $cell) => $cell->getValue(),
-                    $row->getCells()
+                    $row->cells
                 );
 
                 yield $rowNumber => $cells;
