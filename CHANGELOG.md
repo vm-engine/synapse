@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.7.0] - 2026-12-23
+
+### Security
+- `openspout/openspout` is required at `^5.16.1` (was `^4.0`): 4.x is open to GHSA-84qc-g7hh-cwgg, where a crafted XLSX or ODS file exhausts memory. Apps that use openspout classes directly must follow openspout's 4 to 5 upgrade guide.
+
 ## [4.6.1] - 2026-12-14
 
 ### Changed
