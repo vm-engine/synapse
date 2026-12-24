@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace VmEngine\Synapse\Services\ConfigGenerator;
 
+use Dotenv\Dotenv;
+use Illuminate\Support\Env;
 use Illuminate\Support\Str;
 use VmEngine\Synapse\Services\ConfigGenerator\Builder\Apps;
 use VmEngine\Synapse\Services\ConfigGenerator\Builder\Auth;
@@ -110,6 +112,12 @@ class Builder
 
     private function fetchEnvValues(): void
     {
+        // Laravel skips .env when the config is cached (e.g. after `artisan optimize`), which would compile every
+        // env:: value as null. Real environment variables still win: the repository is immutable.
+        if (app()->configurationIsCached()) {
+            Dotenv::create(Env::getRepository(), app()->environmentPath(), app()->environmentFile())->safeLoad();
+        }
+
         array_walk_recursive($this->config, function (&$value) {
             if (is_string($value) && Str::startsWith($value, 'env::')) {
                 $value = env(Str::after($value, 'env::'));
