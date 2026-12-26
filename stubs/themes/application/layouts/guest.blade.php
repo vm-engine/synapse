@@ -13,6 +13,11 @@
     >
 
     <title>{{ $title ?? config('synapps.apps.title', config('app.name')) }}</title>
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="{{ theme_asset('images/favicon.svg') }}"
+    >
 
     {{-- Theme CDN Headers (fonts etc. — declared in theme.json) --}}
     @themeHeaders('guest')
@@ -50,7 +55,7 @@
                 <div class="animate-fade-in mb-8">
                     <img
                         class="h-16"
-                        src="{{ theme_asset('images/logo-dark.svg') }}"
+                        src="{{ theme_asset('images/wordmark-dark.svg') }}"
                         alt="{{ config('synapps.apps.title', config('app.name')) }}"
                     >
                 </div>

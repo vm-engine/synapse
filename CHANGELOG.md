@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- New Synapse logo in both themes and the published assets: wordmark on guest pages, icon beside the app title on frontend header/footer and the application sidebar, and an SVG favicon on every layout. The default theme also ships a 512px PNG of the icon. Existing apps get it with `synapps:copy-resources` / `synapps:copy-themes` using `--force` (back up customised files first).
+- Markdown mails show the logo (`assets/images/logo/wordmark.png`) in the header, or the app name when that file is not published. A host's own `resources/views/vendor/mail` still wins.
+
 ## [4.7.1] - 2026-12-24
 
 ### Fixed

@@ -122,6 +122,12 @@ class SynapseServiceProvider extends ServiceProvider
         // so every module's menu config is in place.
         $this->app->booted(fn () => $this->app->make(NavBadgeRepository::class)->registerListeners());
 
+        // Mail header with the logo. Appended, so a host's resources/views/vendor/mail still wins.
+        config(['mail.markdown.paths' => array_values(array_unique([
+            ...config('mail.markdown.paths', []),
+            __DIR__.'/../resources/mail',
+        ]))]);
+
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../stubs/config/synapse.php' => config_path('synapse.php'),

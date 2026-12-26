@@ -16,7 +16,7 @@
         <div class="flex min-w-0 items-center gap-3">
             <img
                 class="h-8 shrink-0"
-                src="{{ theme_asset('images/logo-dark.svg') }}"
+                src="{{ theme_asset('images/logo-icon.svg') }}"
                 alt="{{ config('synapps.apps.title', config('app.name')) }}"
             >
             <span

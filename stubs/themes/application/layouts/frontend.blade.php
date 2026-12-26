@@ -17,6 +17,11 @@
     >
 
     <title>{{ $title ?? config('synapps.apps.title', config('app.name')) }}</title>
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="{{ theme_asset('images/favicon.svg') }}"
+    >
 
     {{-- Theme CDN Headers (fonts etc. — declared in theme.json) --}}
     @themeHeaders('frontend')
@@ -53,9 +58,14 @@
 
                 {{-- Logo --}}
                 <a
-                    class="fe-logo"
+                    class="fe-logo flex items-center gap-2"
                     href="{{ url('/') }}"
                 >
+                    <img
+                        class="size-8"
+                        src="{{ theme_asset('images/logo-icon.svg') }}"
+                        alt=""
+                    >
                     {{ config('synapps.apps.title', config('app.name')) }}
                 </a>
 
@@ -120,7 +130,14 @@
         <footer class="fe-footer">
             <div class="fe-footer__inner">
                 <div class="fe-footer__brand">
-                    <span class="fe-footer__logo">{{ config('synapps.apps.title', config('app.name')) }}</span>
+                    <span class="fe-footer__logo flex items-center gap-2">
+                        <img
+                            class="size-6"
+                            src="{{ theme_asset('images/logo-icon.svg') }}"
+                            alt=""
+                        >
+                        {{ config('synapps.apps.title', config('app.name')) }}
+                    </span>
                     <p class="fe-footer__tagline">{{ config('synapps.apps.description') }}</p>
                 </div>
                 <p class="fe-footer__copy">

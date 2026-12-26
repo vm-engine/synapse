@@ -17,6 +17,11 @@
     >
 
     <title>{{ $title ?? config('synapps.apps.title', config('app.name')) }}</title>
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="{{ asset('assets/images/logo/favicon.svg') }}"
+    >
 
     {{-- Theme CDN Headers (fonts etc. — declared in theme.json) --}}
     @themeHeaders('app')

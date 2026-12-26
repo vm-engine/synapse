@@ -17,6 +17,11 @@
     >
 
     <title>{{ $title ?? config('synapps.apps.title', config('app.name')) }}</title>
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="{{ asset('assets/images/logo/favicon.svg') }}"
+    >
 
     {{-- Theme CDN Headers (fonts etc. — declared in theme.json) --}}
     @themeHeaders('guest')
@@ -44,13 +49,13 @@
             <div class="mb-12 pb-6 border-b border-slate-300 dark:border-neutral-700 flex justify-center">
                 <a href="{{ url('/') }}" class="inline-block">
                     <img
-                        class="h-10 w-auto dark:hidden"
-                        src="{{ asset('assets/images/logo/logo.svg') }}"
+                        class="h-14 w-auto dark:hidden"
+                        src="{{ asset('assets/images/logo/wordmark.svg') }}"
                         alt="{{ config('synapps.apps.title', config('app.name')) }}"
                     />
                     <img
-                        class="hidden h-10 w-auto dark:block"
-                        src="{{ asset('assets/images/logo/logo-dark.svg') }}"
+                        class="hidden h-14 w-auto dark:block"
+                        src="{{ asset('assets/images/logo/wordmark-dark.svg') }}"
                         alt="{{ config('synapps.apps.title', config('app.name')) }}"
                         x-cloak
                     />
