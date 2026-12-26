@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.8.0] - 2026-12-26
+
+### Added
+- Dashboard modules can set `"widget_order"` in `module.json` (lower comes first, default 100).
+
 ### Changed
+- Default dashboard layout: stat tiles come first, grouped by module in rows of four and stretched to equal height, then the other widgets by module. Saved layouts are kept; "Reset layout" applies the new one.
 - New Synapse logo in both themes and the published assets: wordmark on guest pages, icon beside the app title on frontend header/footer and the application sidebar, and an SVG favicon on every layout. The default theme also ships a 512px PNG of the icon. Existing apps get it with `synapps:copy-resources` / `synapps:copy-themes` using `--force` (back up customised files first).
 - Markdown mails show the logo (`assets/images/logo/wordmark.png`) in the header, or the app name when that file is not published. A host's own `resources/views/vendor/mail` still wins.
+
+### Fixed
+- The dashboard loads its widgets in one bundled request. One request per widget could lock a SQLite database and leave widgets stuck loading.
 
 ## [4.7.1] - 2026-12-24
 
