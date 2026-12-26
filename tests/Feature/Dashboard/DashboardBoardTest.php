@@ -12,6 +12,7 @@ use Tests\Support\Dashboard\RevenueStat;
 use Tests\Support\Dashboard\StatusChart;
 use VmEngine\Synapse\Dashboard\DashboardLayouts;
 use VmEngine\Synapse\Livewire\DashboardBoard;
+use VmEngine\Synapse\Livewire\DashboardWidgetHost;
 use VmEngine\Synapse\Models\DashboardLayout;
 
 beforeEach(function () {
@@ -27,7 +28,7 @@ beforeEach(function () {
 it('lists the accessible widgets as default rows for a guest, without customizing', function () {
     $board = ($this->board)();
 
-    expect(($this->rows)($board))->toBe([['shop.revenue', 'shop.status'], ['shop.recent']])
+    expect(($this->rows)($board))->toBe([['shop.revenue'], ['shop.status', 'shop.recent']])
         ->and($board->instance()->canCustomize())->toBeFalse();
 
     $board->call('toggleCustomize')->assertSet('customizing', false);
@@ -53,16 +54,16 @@ it('opens customize mode with new-row strips and a hidden tray', function () {
 
 it('moves a widget inside its row', function () {
     ($this->actAs)();
-    $board = ($this->customizing)()->call('moveWidget', 'shop.revenue', 1, 'row-0');
+    $board = ($this->customizing)()->call('moveWidget', 'shop.status', 1, 'row-1');
 
-    expect(($this->rows)($board))->toBe([['shop.status', 'shop.revenue'], ['shop.recent']]);
+    expect(($this->rows)($board))->toBe([['shop.revenue'], ['shop.recent', 'shop.status']]);
 });
 
 it('moves a widget into another row, removing the row it empties', function () {
     ($this->actAs)();
-    $board = ($this->customizing)()->call('moveWidget', 'shop.recent', 1, 'row-0');
+    $board = ($this->customizing)()->call('moveWidget', 'shop.revenue', 1, 'row-1');
 
-    expect(($this->rows)($board))->toBe([['shop.revenue', 'shop.recent', 'shop.status']]);
+    expect(($this->rows)($board))->toBe([['shop.status', 'shop.revenue', 'shop.recent']]);
 });
 
 it('starts a new row where a widget is dropped on a new-row strip', function () {
@@ -78,9 +79,9 @@ it('starts a new row where a widget is dropped on a new-row strip', function () 
 
 it('drops the old row when its last widget moves to a new row', function () {
     ($this->actAs)();
-    $board = ($this->customizing)()->call('moveWidget', 'shop.recent', 0, 'new-0');
+    $board = ($this->customizing)()->call('moveWidget', 'shop.revenue', 0, 'new-2');
 
-    expect(($this->rows)($board))->toBe([['shop.recent'], ['shop.revenue', 'shop.status']]);
+    expect(($this->rows)($board))->toBe([['shop.status', 'shop.recent'], ['shop.revenue']]);
 });
 
 it('hides a widget into the tray and brings it back', function () {
@@ -114,7 +115,7 @@ it('resets the layout', function () {
     $board = ($this->customizing)()->call('moveWidget', 'shop.status', 0, 'hidden')->call('resetLayout');
 
     expect(DashboardLayout::query()->count())->toBe(0)
-        ->and(($this->rows)($board))->toBe([['shop.revenue', 'shop.status'], ['shop.recent']]);
+        ->and(($this->rows)($board))->toBe([['shop.revenue'], ['shop.status', 'shop.recent']]);
 });
 
 it('rejects widgets that are unknown, not on this dashboard, or not allowed', function (string $id) {
@@ -146,11 +147,19 @@ it('keeps users and named dashboards apart', function () {
     ($this->actAs)(8);
     $theirs = ($this->board)();
 
-    expect(($this->rows)($mine))->toBe([['shop.revenue', 'shop.status'], ['shop.recent']])
+    expect(($this->rows)($mine))->toBe([['shop.revenue'], ['shop.status', 'shop.recent']])
         ->and(($this->rows)($theirs))->toBe([['shop.recent'], ['shop.revenue', 'shop.status']])
         ->and(($this->rows)(($this->board)('reports')))->toBe([['shop.reports_only']]);
 });
 
 it('renders through the Blade component', function () {
     expect(Blade::render('<x-synapse-dashboard name="home" />'))->toContain('wire:id');
+});
+
+it('stretches stat tiles to the height of their row', function () {
+    Livewire::withoutLazyLoading()->test(DashboardWidgetHost::class, ['dashboard' => 'home', 'widgetId' => 'shop.revenue'])
+        ->assertSeeHtml('class="flex grow flex-col"')
+        ->assertSeeHtml('syn-stat-tile-bordered grow');
+
+    expect(($this->board)()->html())->not->toContain('items-start');
 });

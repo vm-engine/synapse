@@ -34,6 +34,8 @@ final class RevenueWidget extends StatWidget
 
 Every widget also has class defaults `label()` (the headline of its code), `dashboards()` (default `['home']`), `acl()` (default none), `order()` (default 100, lower first) and `size()` (`sm`, `md`, `lg`, `full`). A duplicate id from another class, or a legacy list-style `"widgets": [...]`, is rejected when the registry loads.
 
+A module can also set `"widget_order"` at the top level of `module.json` (lower comes first, default 100). By default, stat tiles come first, grouped by module in rows of four, followed by the other widgets by module and then by each widget's `order`. An `apps.json` list keeps its own order.
+
 ## Choosing which widgets show
 
 `synapps/config/apps.json` has a `dashboard` key (written empty by `synapps:setup` / `synapps:reconfig`) that lists the widget codes each dashboard shows:

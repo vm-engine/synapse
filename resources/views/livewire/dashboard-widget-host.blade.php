@@ -1,4 +1,4 @@
-<div>
+<div class="flex grow flex-col">
     @if ($state === 'ok')
         @include($kindView, $data)
     @elseif ($state === 'error')

@@ -34,7 +34,7 @@ final class DashboardResolver
 
     /**
      * The dashboard as the user sees it: saved rows (only widgets they may still see), then every widget
-     * they never placed packed into extra rows in default order, plus the hidden ones. Ids that no
+     * they never placed packed into extra rows (stat tiles first, grouped by module), plus the hidden ones. Ids that no
      * longer exist or are not accessible are ignored, and empty rows disappear.
      *
      * @return array{rows: list<list<Widget>>, hidden: list<Widget>}
@@ -75,10 +75,71 @@ final class DashboardResolver
     }
 
     /**
+     * Stat tiles first, then everything else in default order.
+     *
      * @param  list<Widget>  $widgets  in default order
      * @return list<list<Widget>>
      */
     private function pack(array $widgets): array
+    {
+        $isStat = fn (Widget $widget): bool => $widget instanceof StatWidget && $widget->shownSize() === 'sm';
+
+        return [
+            ...$this->packStats(array_values(array_filter($widgets, $isStat))),
+            ...$this->packBySize(array_values(array_filter($widgets, fn (Widget $widget): bool => ! $isStat($widget)))),
+        ];
+    }
+
+    /**
+     * Rows of four tiles, a module's tiles kept together: a group that does not fit starts the next
+     * row, unless that would leave a single tile behind, in which case it fills the gap.
+     *
+     * @param  list<Widget>  $widgets
+     * @return list<list<Widget>>
+     */
+    private function packStats(array $widgets): array
+    {
+        $groups = [];
+        foreach ($widgets as $widget) {
+            $groups[$widget->module()][] = $widget;
+        }
+
+        $rows = [];
+        $row = [];
+        foreach ($groups as $group) {
+            if (count($row) >= 2 && count($row) + count($group) > 4) {
+                $rows[] = $row;
+                $row = [];
+            }
+
+            foreach ($group as $widget) {
+                if (count($row) === 4) {
+                    $rows[] = $row;
+                    $row = [];
+                }
+
+                $row[] = $widget;
+            }
+        }
+
+        if ($row === []) {
+            return $rows;
+        }
+
+        // Never end on a lone tile when the row above can spare one.
+        $last = count($rows) - 1;
+        if (count($row) === 1 && $last >= 0 && count($rows[$last]) > 2) {
+            array_unshift($row, ...array_splice($rows[$last], -1));
+        }
+
+        return [...$rows, $row];
+    }
+
+    /**
+     * @param  list<Widget>  $widgets  in default order
+     * @return list<list<Widget>>
+     */
+    private function packBySize(array $widgets): array
     {
         $rows = [];
         $row = [];

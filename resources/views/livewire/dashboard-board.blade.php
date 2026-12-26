@@ -41,7 +41,7 @@
         @endif
 
         <div
-            class="flex flex-col gap-5 md:flex-row md:items-start"
+            class="flex flex-col gap-5 md:flex-row"
             wire:key="row-{{ implode('-', array_column($row, 'id')) }}-{{ $customizing ? 'edit' : 'view' }}"
             @if ($customizing)
                 wire:sort="moveWidget"
@@ -52,7 +52,7 @@
             @foreach ($row as $tile)
                 <div
                     @class([
-                        'min-w-0',
+                        'flex min-w-0 flex-col',
                         'md:flex-1' => $tile['size'] === 'sm',
                         'md:flex-[2]' => $tile['size'] === 'md',
                         'md:flex-[3]' => $tile['size'] === 'lg',
@@ -82,7 +82,7 @@
                     <livewire:synapse-dashboard-widget
                         :dashboard="$name"
                         :widget-id="$tile['id']"
-                        lazy
+                        lazy.bundle
                         :key="'host-'.$tile['id']"
                     />
                 </div>

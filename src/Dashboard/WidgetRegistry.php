@@ -31,6 +31,9 @@ final class WidgetRegistry
     /** @var list<array{dashboard: string, code: string}> */
     private array $unknown = [];
 
+    /** @var array<string, int> module id => module.json "widget_order" (lower comes first, default 100) */
+    private array $moduleOrders = [];
+
     /** @param  array<string, mixed>  $overrides  module.json settings for this widget */
     public function register(string $class, string $module, string $code, array $overrides = []): void
     {
@@ -72,6 +75,14 @@ final class WidgetRegistry
 
             if (! is_array($widgets) || ($widgets !== [] && array_is_list($widgets))) {
                 throw InvalidWidgetException::for($id, 'module.json "widgets" must be a keyed object: { "<code>": "<class>" | { "class": "<class>", ... } }');
+            }
+
+            if (isset($module['widget_order'])) {
+                if (! is_int($module['widget_order'])) {
+                    throw InvalidWidgetException::for($id, 'module.json "widget_order" must be an integer');
+                }
+
+                $this->moduleOrders[$id] = $module['widget_order'];
             }
 
             foreach ($widgets as $code => $declaration) {
@@ -155,7 +166,7 @@ final class WidgetRegistry
         return $this->widgets[$id] ?? null;
     }
 
-    /** @return list<Widget> the widgets of one dashboard: apps.json list order when it lists any, else by order then id */
+    /** @return list<Widget> the widgets of one dashboard: apps.json list order when it lists any, else by module order, then widget order, then id */
     public function forDashboard(string $dashboard): array
     {
         if (($this->limits[$dashboard] ?? []) !== []) {
@@ -164,7 +175,8 @@ final class WidgetRegistry
 
         $widgets = array_values(array_filter($this->widgets, fn (Widget $widget): bool => in_array($dashboard, $widget->shownDashboards(), true)));
 
-        usort($widgets, fn (Widget $a, Widget $b): int => [$a->shownOrder(), $a->id()] <=> [$b->shownOrder(), $b->id()]);
+        usort($widgets, fn (Widget $a, Widget $b): int => [$this->moduleOrders[$a->module()] ?? 100, $a->module(), $a->shownOrder(), $a->id()]
+            <=> [$this->moduleOrders[$b->module()] ?? 100, $b->module(), $b->shownOrder(), $b->id()]);
 
         return $widgets;
     }

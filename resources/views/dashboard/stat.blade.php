@@ -1,4 +1,5 @@
 <x-synapse-stat-tile
+    class="grow"
     :icon="$icon"
     :color="$color"
     :label="$label"
