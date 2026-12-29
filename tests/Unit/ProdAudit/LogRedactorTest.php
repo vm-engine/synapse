@@ -41,4 +41,4 @@ it('counts and redacts a file in place, keeping its permissions', function () {
         ->and(fileperms($path) & 0777)->toBe(0664)
         ->and($redactor->countAffectedLines($path))->toBe(0)
         ->and(glob("{$path}*"))->toHaveCount(1);
-});
+})->skipOnWindows(); // needs Unix file permissions or symlinks

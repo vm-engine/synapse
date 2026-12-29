@@ -23,9 +23,9 @@ it('orders module seed paths by load_priority, defaulting to 99', function (): v
         File::deleteDirectory($root);
     }
 
-    expect($config['seed_path']['general'])->toBe([
+    expect(str_replace(DIRECTORY_SEPARATOR, '/', $config['seed_path']['general']))->toBe(str_replace(DIRECTORY_SEPARATOR, '/', [
         "$root/zeta/database/seeders/seeders.php",
         "$root/alpha/database/seeders/seeders.php",
         "$root/beta/database/seeders/seeders.php",
-    ]);
+    ]));
 });

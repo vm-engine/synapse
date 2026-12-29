@@ -288,7 +288,7 @@ function synapseUpgradeAuditScan(string $projectRoot): array
             continue;
         }
 
-        $relativePath = ltrim(substr($path, strlen($projectRoot)), DIRECTORY_SEPARATOR);
+        $relativePath = ltrim(str_replace(DIRECTORY_SEPARATOR, '/', substr($path, strlen($projectRoot))), '/');
         $lines = explode("\n", $contents);
 
         foreach ($rules as $rule) {

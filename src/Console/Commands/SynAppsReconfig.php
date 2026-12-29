@@ -187,7 +187,7 @@ class SynAppsReconfig extends Command
                     ],
                     'dev' => [
                         'vite-plugin-static-copy' => '^3.1.4',
-                        'glob' => '^13.0.0',
+                        'glob' => '^15.0.0',
                     ],
                 ],
                 'composer' => [

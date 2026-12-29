@@ -21,7 +21,7 @@ Add the private git repository to your `composer.json` **before** requiring the 
     "repositories": [
         {
             "type": "vcs",
-            "url": "ssh://git@repo.4visionmedia.com:40288/vm-engine/synapse.git"
+            "url": "ssh://git@github.com/vm-engine/synapse.git"
         }
     ]
 }

@@ -57,7 +57,7 @@ class UpgradeAuditService
      */
     public function scan(string $projectRoot, ?array $onlyRuleIds = null): AuditReport
     {
-        $projectRoot = rtrim($projectRoot, '/');
+        $projectRoot = rtrim($projectRoot, '/\\');
         $rules = $this->filterRules($onlyRuleIds);
         $findings = [];
 
@@ -72,7 +72,7 @@ class UpgradeAuditService
                 continue;
             }
 
-            $relativePath = ltrim(substr($path, strlen($projectRoot)), '/');
+            $relativePath = ltrim(str_replace(DIRECTORY_SEPARATOR, '/', substr($path, strlen($projectRoot))), '/');
             $lines = explode("\n", $contents);
 
             foreach ($rules as $rule) {
@@ -106,7 +106,7 @@ class UpgradeAuditService
      */
     public function apply(string $projectRoot, ?array $onlyRuleIds = null): ApplyReport
     {
-        $projectRoot = rtrim($projectRoot, '/');
+        $projectRoot = rtrim($projectRoot, '/\\');
         $report = $this->scan($projectRoot, $onlyRuleIds);
         $rules = array_filter($this->filterRules($onlyRuleIds), fn (UpgradeRule $r) => $r->isAutoFixable());
 

@@ -148,7 +148,9 @@ it('reads an empty model as no selection and follows server-side model changes',
         })().catch(error => console.log(String(error.stack)));
         JS;
 
-    $process = new Process([$node, '-e', $script]);
+    // Through stdin: Windows can't take a script this long as an argument.
+    $process = new Process([$node]);
+    $process->setInput($script);
     $process->run();
 
     expect($process->getErrorOutput())->toBe('')->and(trim($process->getOutput()))->toBe('');

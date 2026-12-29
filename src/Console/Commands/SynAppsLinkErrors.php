@@ -80,29 +80,14 @@ class SynAppsLinkErrors extends Command
             $targetPath = str_replace('/', '\\', (string) realpath($target));
             $linkPath = str_replace('/', '\\', $link);
 
-            $process = proc_open(
-                ['cmd', '/c', 'mklink', '/J', $linkPath, $targetPath],
-                [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']],
-                $pipes
-            );
-
-            if ($process === false) {
-                $this->components->warn('Junction creation failed: could not launch cmd.exe');
-
-                return false;
-            }
-
-            fclose($pipes[0]);
-            $stderr = stream_get_contents($pipes[2]);
-            fclose($pipes[1]);
-            fclose($pipes[2]);
-            $returnCode = proc_close($process);
+            // mklink is a cmd builtin: it must reach the shell unquoted, so no proc_open argument array
+            exec('mklink /J '.escapeshellarg($linkPath).' '.escapeshellarg($targetPath).' 2>&1', $output, $returnCode);
 
             if ($returnCode === 0) {
                 return true;
             }
 
-            $this->components->warn('Junction creation failed: '.trim($stderr));
+            $this->components->warn('Junction creation failed: '.trim(implode(' ', $output)));
         }
 
         return false;

@@ -30,7 +30,7 @@ A sophisticated modular architecture system for Laravel applications that enable
     "repositories": [
         {
             "type": "vcs",
-            "url": "ssh://git@repo.4visionmedia.com:40288/vm-engine/synapse.git"
+            "url": "ssh://git@github.com/vm-engine/synapse.git"
         }
     ],
     "require": {

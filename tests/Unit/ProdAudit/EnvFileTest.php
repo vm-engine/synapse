@@ -40,7 +40,7 @@ it('backs the file up once per run with 0600 permissions', function () {
     expect($backups)->toHaveCount(1)
         ->and(file_get_contents($backups[0]))->toBe("APP_ENV=local\n")
         ->and(fileperms($backups[0]) & 0777)->toBe(0600);
-});
+})->skipOnWindows(); // needs Unix file permissions or symlinks
 
 it('reports a missing file', function () {
     expect((new EnvFile("{$this->sandbox}/.env", new FileBackup))->exists())->toBeFalse();

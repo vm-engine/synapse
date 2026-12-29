@@ -76,4 +76,4 @@ it('reports a module once when two paths resolve to the same file', function () 
     $exit = Artisan::call('synapps:module:validate', ['--path' => [$dir, $link]]);
 
     expect($exit)->toBe(0)->and(substr_count(Artisan::output(), 'demo: ok'))->toBe(1);
-});
+})->skipOnWindows(); // needs Unix file permissions or symlinks

@@ -59,6 +59,18 @@
             
         >
             <div class="flex items-center gap-0">
+                <!-- Frontend Link -->
+                <a
+                    class="group relative z-10 flex sm:h-14 items-center gap-2 p-2 lg:px-3 justify-center rounded-2xl lg:hover:bg-brand-100 dark:lg:hover:bg-brand-500/20"
+                    href="{{ url('/') }}"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="{{ __('View frontend') }}"
+                >
+                    <i class="ph ph-globe text-lg lg:group-hover:text-brand-500"></i>
+                    <span class="font-semibold text-sm hidden lg:block lg:group-hover:text-brand-500">{{ __('View frontend') }}</span>
+                </a>
+
                 <!-- Dark Mode Toggler -->
                 <button
                     class="group relative z-10 flex sm:h-14 lg:size-14 items-center p-2 justify-center rounded-2xl lg:hover:bg-brand-100 dark:lg:hover:bg-brand-500/20"

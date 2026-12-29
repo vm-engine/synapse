@@ -178,7 +178,7 @@ it('skips a directory it cannot read instead of aborting the scan', function () 
     }
 
     expect(array_column($report->findings, 'file'))->toBe(['resources/views/example.blade.php']);
-});
+})->skipOnWindows(); // needs Unix file permissions or symlinks
 
 it('flags @themeScripts rendered after </head> as manual review only (rule F)', function () {
     writeFixtureFile($this->fixtureRoot, 'synapps/resources/themes/default/layouts/app.blade.php', "<html>\n<head>\n    @themeStyles('app')\n</head>\n<body>\n    @themeScripts('app')\n    @livewireScripts\n</body>\n</html>\n");

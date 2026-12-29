@@ -94,7 +94,7 @@ it('skips excluded and unreadable directories instead of aborting', function () 
         ->toContain('resources/views/example.blade.php')
         ->not->toContain('vendor/acme')
         ->not->toContain('resources/locked');
-});
+})->skipOnWindows(); // needs Unix file permissions or symlinks
 
 it('flags @themeScripts rendered after </head> (rule F)', function () {
     mkdir($this->fixtureRoot.'/synapps/resources/themes/default/layouts', 0777, true);

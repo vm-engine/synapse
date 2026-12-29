@@ -93,12 +93,14 @@ final class RteSetup
             return $changed;
         }
 
+        $eol = str_contains($content, "\r\n") ? "\r\n" : "\n";
+
         if ($enabled) {
             // Directly after the synapps import, so module scripts that extend the editor load after it.
             $anchor = "import '../../synapps/resources/js/synapps-app.js';";
             $content = str_contains($content, $anchor)
-                ? str_replace($anchor, $anchor.PHP_EOL.self::APP_JS_IMPORT, $content)
-                : rtrim($content).PHP_EOL.self::APP_JS_IMPORT.PHP_EOL;
+                ? str_replace($anchor, $anchor.$eol.self::APP_JS_IMPORT, $content)
+                : rtrim($content).$eol.self::APP_JS_IMPORT.$eol;
         } else {
             $content = (string) preg_replace('/^.*synapse-rte\.js.*\R?/m', '', $content);
         }
