@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.8.1] - 2026-12-29
+
+### Added
+- Default theme: a "View frontend" link in the application header. Existing apps get it with `synapps:copy-themes --force` (back up customised files first).
+
+### Changed
+- `synapps:setup` and `synapps:reconfig` require `glob` `^15.0.0`. Existing apps keep their version until it is raised in `apps.json` and `package.json`.
+- Install docs point Composer to GitHub.
+- The test workflow runs on PHP 8.5 and Laravel 13.
+
+### Fixed
+- `synapps:link-errors` could not create the junction on Windows (`'"mklink"' is not recognized`).
+- `synapps:upgrade-audit` and the standalone audit script report paths with `/` on Windows too.
+- The rich-text editor setup keeps the line endings of `resources/js/app.js`.
+
 ## [4.8.0] - 2026-12-26
 
 ### Added
